@@ -9,10 +9,10 @@
   color: olive
   note: silence first
   opener:
-    src: /src/assets/photos/personal/biray-22.jpg
-    alt: Méditation et silence
+    src: /src/assets/photos/personal/biray-inner-silence-mask.jpg
+    alt: Biray faisant le geste du silence devant un masque traditionnel africain
     source: personnelle
-    hint: lumière du matin, nature
+    hint: silence, masque africain
 - slug: the-builder
   order: 2
   title: The Builder
@@ -24,8 +24,8 @@
   color: ink
   note: ship, then polish
   opener:
-    src: /src/assets/photos/personal/biray-19.jpg
-    alt: Architecture et build technique
+    src: /src/assets/photos/personal/biray-builder-agentic-diagram.jpg
+    alt: Architecture de workflow agentique et terminal de commande sur écran de travail
     source: personnelle
     hint: bureau réel, terminal, notes
 - slug: the-next-chapter
@@ -39,10 +39,10 @@
   color: sand
   note: ''
   opener:
-    src: /src/assets/photos/personal/biray-13.jpg
-    alt: Études et diplôme
+    src: /src/assets/photos/personal/biray-speaking-mic.jpg
+    alt: Biray s'exprimant face au micro lors d'une présentation orale
     source: personnelle
-    hint: bibliothèque, campus
+    hint: prise de parole, soutenance
 - slug: body-and-discipline
   order: 4
   title: Body & Discipline
@@ -54,10 +54,10 @@
   color: rust
   note: one more rep
   opener:
-    src: /src/assets/photos/personal/biray-20.jpg
-    alt: Entraînement physique et régularité
+    src: /src/assets/photos/personal/biray-body-gym-machine.jpg
+    alt: Biray en séance de musculation sur une machine guidée avec casque
     source: personnelle
-    hint: course, mouvement
+    hint: musculation, machine guidée
 - slug: own-something
   order: 5
   title: Own Something
@@ -69,10 +69,10 @@
   color: ochre
   note: ''
   opener:
-    src: /src/assets/photos/personal/biray-23.jpg
-    alt: Construction et projets d'entreprise
+    src: /src/assets/photos/personal/biray-elevator-briefcase.jpg
+    alt: Biray en déplacement professionnel avec sacoche dans un ascenseur
     source: personnelle
-    hint: carnet, prototypes
+    hint: déplacement pro, projet
 - slug: beyond-myself
   order: 6
   title: Beyond Myself
@@ -84,7 +84,7 @@
   color: sage
   note: a long road
   opener:
-    src: /src/assets/photos/personal/biray-05.jpg
-    alt: Impact et souveraineté numérique
+    src: /src/assets/photos/personal/biray-lumumba-heritage.jpg
+    alt: Photographie historique de Patrice Lumumba, référence de souveraineté africaine
     source: personnelle
-    hint: ville ouest-africaine
+    hint: souveraineté africaine, histoire
