@@ -36,13 +36,13 @@
   --font-mono: var(--mono);
   --font-hand: var(--hand);
 
-  /* Échelle fluide V2 */
-  --s-1: clamp(0.78rem, 0.76rem + 0.1vw, 0.85rem);
-  --s0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-  --s1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
-  --s2: clamp(1.55rem, 1.3rem + 1.1vw, 2.2rem);
-  --s3: clamp(2.1rem, 1.5rem + 2.6vw, 3.9rem);
-  --s4: clamp(5.4rem, 1.4rem + 12.6vw, 13.5rem);
+  /* Échelle fluide proportionnée */
+  --s-1: clamp(0.78rem, 0.75rem + 0.1vw, 0.85rem);
+  --s0: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+  --s1: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --s2: clamp(1.4rem, 1.25rem + 0.8vw, 1.85rem);
+  --s3: clamp(1.8rem, 1.45rem + 1.5vw, 2.75rem);
+  --s4: clamp(4rem, 2.2rem + 6vw, 7.5rem);
 
   /* Ombre et Mouvement V2 */
   --shade: drop-shadow(0 1px 1px rgb(25 25 22 / 0.10)) drop-shadow(0 10px 14px rgb(25 25 22 / 0.18));
