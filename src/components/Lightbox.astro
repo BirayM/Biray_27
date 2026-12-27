@@ -108,6 +108,34 @@
         showItem(currentIndex + 1);
       }
     });
+
+    // Support du balayage tactile (swipe) sur mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    dialog.addEventListener('touchstart', (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      if (touch) {
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      }
+    }, { passive: true });
+
+    dialog.addEventListener('touchend', (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const deltaX = touch.clientX - touchStartX;
+      const deltaY = touch.clientY - touchStartY;
+
+      // Swipe horizontal significatif (au moins 45px et déviation verticale modérée)
+      if (Math.abs(deltaX) > 45 && Math.abs(deltaY) < 65) {
+        if (deltaX < 0) {
+          showItem(currentIndex + 1);
+        } else {
+          showItem(currentIndex - 1);
+        }
+      }
+    }, { passive: true });
   }
 
   setupLightbox();

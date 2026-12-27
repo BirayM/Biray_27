@@ -237,51 +237,48 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     max-width: 320px;
   }
 
-  /* Begin reading éditorial */
+  /* A5 / C10 : Cartouche éditorial Begin reading affirmé */
   .begin-reading-box {
-    margin-top: var(--space-1);
+    margin-top: var(--space-2);
   }
 
   .link-begin {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    min-height: 44px;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: var(--space-3) var(--space-6);
+    background-color: var(--paper-light);
+    border: 1.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
     font-family: var(--font-display);
     font-size: var(--step-0);
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--ink);
     text-decoration: none;
-    position: relative;
-    padding: var(--space-1) 0;
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  .link-begin::after {
-    content: "";
-    position: absolute;
-    bottom: 4px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background-color: var(--rust);
-    transition: transform var(--dur-fast) var(--ease);
-    transform-origin: left;
+    transition: background-color var(--dur-fast) var(--ease),
+                color var(--dur-fast) var(--ease),
+                box-shadow var(--dur-fast) var(--ease),
+                transform var(--dur-fast) var(--ease);
   }
 
   .link-begin:hover {
-    color: var(--rust);
+    background-color: var(--ink);
+    color: var(--sand);
+    box-shadow: 3px 3px 0 var(--rust);
+    transform: translate(-1px, -1px);
   }
 
   .link-begin:hover .link-begin-arrow {
+    color: var(--rust);
     transform: translateX(4px);
   }
 
   .link-begin-arrow {
     font-size: 1.2em;
-    transition: transform var(--dur-fast) var(--ease);
+    transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
 
   /* Zone Collage compact (col 7-12) */
@@ -292,16 +289,17 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     z-index: 3;
   }
 
-  /* A4 : Bande Olive déchirée dépassant d'environ 10% */
+  /* A4 : Bande Olive déchirée affirmée (≈ 10%) */
   .collage-backdrop-olive {
     position: absolute;
-    top: -12px;
-    right: 2%;
-    width: 86%;
-    height: 390px;
+    top: -24px;
+    right: -2%;
+    width: 92%;
+    height: 420px;
     z-index: 1;
-    opacity: 0.9;
+    opacity: 0.95;
     pointer-events: none;
+    box-shadow: var(--shadow-sheet);
   }
 
   .collage-group {
@@ -379,13 +377,14 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
   /* A4 : Petit fragment Rust déchiré accroché derrière le coin supérieur droit */
   .signature-scrap-rust {
     position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 45px;
-    height: 50px;
+    top: -14px;
+    right: -12px;
+    width: 58px;
+    height: 64px;
     z-index: 0;
-    opacity: 0.95;
+    opacity: 1;
     pointer-events: none;
+    box-shadow: 0 2px 6px rgb(25 25 22 / 0.2);
   }
 
   /* A3 : Bloc signature avec padding-inline >= space-5 et texte non coupé */
@@ -394,6 +393,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     z-index: 1;
     padding: var(--space-5) var(--space-6);
     padding-inline: var(--space-5);
+    border: 1px solid color-mix(in srgb, var(--sand) 35%, transparent);
   }
 
   .signature-content {
@@ -401,7 +401,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     flex-direction: column;
     gap: var(--space-1);
     font-family: var(--font-display);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
   }
 
   .signature-lead {

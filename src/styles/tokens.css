@@ -40,8 +40,8 @@
   --space-9: 7rem;
 
   /* Profondeur */
-  --shadow-sheet: 0 1px 1px rgb(25 25 22 / 0.08), 0 8px 18px -10px rgb(25 25 22 / 0.35);
-  --shadow-photo: 0 2px 3px rgb(25 25 22 / 0.12), 0 14px 28px -14px rgb(25 25 22 / 0.45);
+  --shadow-sheet: 0 2px 4px rgb(25 25 22 / 0.1), 0 10px 24px -8px rgb(25 25 22 / 0.42);
+  --shadow-photo: 0 3px 6px rgb(25 25 22 / 0.15), 0 18px 36px -12px rgb(25 25 22 / 0.52);
   --radius: 1px;
 
   /* Mouvement */

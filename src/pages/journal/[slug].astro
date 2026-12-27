@@ -35,11 +35,16 @@ const nextEntry = currIdx < chapterEntries.length - 1 ? chapterEntries[currIdx +
 // Rendu du corps Markdown
 const { Content } = await render(entry);
 const hasPhotos = entry.data.photos && entry.data.photos.length > 0;
+
+// Estimation du temps de lecture
+const wordCount = (entry.body || '').split(/\s+/).filter(Boolean).length + entry.data.summary.split(/\s+/).filter(Boolean).length;
+const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 180));
 ---
 
 <BaseLayout
   title={`${entry.data.title} — The Making of Me 2027`}
   description={entry.data.summary}
+  transitions={true}
 >
   <div class="journal-page">
     <div class="journal-container">
@@ -68,6 +73,7 @@ const hasPhotos = entry.data.photos && entry.data.photos.length > 0;
                 {formatDate(entry.data.date)}
               </time>
               <span class="badge-kind">{entry.data.kind}</span>
+              <span class="badge-reading">LECTURE : {readingTimeMinutes} MIN</span>
               {entry.data.draft && <span class="badge-draft">Brouillon (dev)</span>}
 
               {intention && (
@@ -230,6 +236,13 @@ const hasPhotos = entry.data.photos && entry.data.photos.length > 0;
     font-size: calc(var(--step--1) * 0.9);
   }
 
+  .badge-reading {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
   .badge-draft {
     background-color: color-mix(in srgb, var(--rust) 18%, transparent);
     color: var(--rust);
@@ -272,6 +285,19 @@ const hasPhotos = entry.data.photos && entry.data.photos.length > 0;
     font-size: var(--step-0);
     line-height: 1.6;
     color: var(--ink);
+  }
+
+  /* Lettrine éditoriale (Drop cap) sur le premier paragraphe */
+  .journal-markdown > :global(p:first-of-type)::first-letter {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-size: 3.6em;
+    float: left;
+    line-height: 0.78;
+    margin-right: var(--space-2);
+    margin-top: 4px;
+    color: var(--rust);
+    font-weight: 600;
   }
 
   .journal-markdown :global(p) {
