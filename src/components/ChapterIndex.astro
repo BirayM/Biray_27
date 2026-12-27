@@ -11,20 +11,27 @@ const { chapters, class: className = '', id = 'chapter-index' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<nav id={id} class={`chapter-index ${className}`} aria-label="Chapitres">
-  <h2 class="index-title">The Pillars</h2>
+<nav id={id} class={`chapter-index ${className}`} aria-label="Sommaire des chapitres">
+  <div class="index-header">
+    <span class="index-eyebrow">CONTENTS · 6 PILLARS OF 2027</span>
+    <h2 class="index-title">The Pillars</h2>
+  </div>
+
   <ol class="index-list">
     {chapters.map((ch) => (
       <li class="index-item">
         <a href={`${base}/chapters/${ch.slug}/`} class="index-link">
-          <span class="ch-num">{String(ch.order).padStart(2, '0')}</span>
-          <span class="ch-title">{ch.title}</span>
-          {ch.subtitle && (
-            <>
-              <span class="ch-dash" aria-hidden="true">—</span>
-              <span class="ch-subtitle">{ch.subtitle}</span>
-            </>
-          )}
+          <div class="ch-left">
+            <span class="ch-num">{String(ch.order).padStart(2, '0')}</span>
+            <span class="ch-title">{ch.title}</span>
+          </div>
+
+          <span class="ch-leader" aria-hidden="true"></span>
+
+          <div class="ch-right">
+            {ch.subtitle && <span class="ch-subtitle">{ch.subtitle}</span>}
+            <span class="ch-arrow" aria-hidden="true">&nearr;</span>
+          </div>
         </a>
       </li>
     ))}
@@ -33,7 +40,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <style>
   .chapter-index {
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .index-header {
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    padding-bottom: var(--space-2);
+  }
+
+  .index-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--sand);
+    letter-spacing: 0.14em;
+    font-weight: 500;
+    display: block;
+    margin-bottom: var(--space-1);
   }
 
   .index-title {
@@ -42,8 +65,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-weight: 600;
     font-size: var(--step-2);
     color: var(--ink);
-    margin: 0 0 var(--space-4) 0;
+    margin: 0;
     letter-spacing: 0.02em;
+    line-height: 1.1;
   }
 
   .index-list {
@@ -52,25 +76,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
 
   .index-item {
     margin: 0;
     padding: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--sand) 25%, transparent);
+  }
+
+  .index-item:last-child {
+    border-bottom: none;
   }
 
   .index-link {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: var(--space-2);
+    justify-content: space-between;
     min-height: 44px;
     text-decoration: none;
     color: var(--ink);
-    font-size: var(--step-0);
-    flex-wrap: wrap;
-    position: relative;
-    padding: var(--space-1) 0;
+    padding: var(--space-2) 0;
+    transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  .ch-left {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    flex-shrink: 0;
   }
 
   .ch-num {
@@ -78,42 +112,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-size: var(--step--1);
     font-weight: 500;
     color: var(--sand);
-    margin-right: var(--space-1);
     transition: color var(--dur-fast) var(--ease);
-  }
-
-  .index-link:hover .ch-num,
-  .index-link:focus-visible .ch-num {
-    color: var(--rust);
   }
 
   .ch-title {
     font-family: var(--font-display);
     font-weight: 500;
+    font-size: var(--step-0);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    position: relative;
+    color: var(--ink);
+    transition: color var(--dur-fast) var(--ease);
   }
 
-  .ch-title::after {
-    content: "";
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background-color: var(--rust);
-    transition: width var(--dur-fast) var(--ease);
+  /* Filet en pointillés (dot leader) reliant titre et sous-titre */
+  .ch-leader {
+    flex: 1;
+    min-width: 16px;
+    height: 1px;
+    border-bottom: 1.5px dotted var(--sand);
+    margin: 0 var(--space-3);
+    opacity: 0.55;
+    align-self: center;
+    transition: border-bottom-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
   }
 
-  .index-link:hover .ch-title::after,
-  .index-link:focus-visible .ch-title::after {
-    width: 100%;
-  }
-
-  .ch-dash {
-    color: var(--ink-soft);
-    opacity: 0.7;
+  .ch-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
   }
 
   .ch-subtitle {
@@ -121,5 +149,58 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-weight: 400;
     color: var(--ink-soft);
     font-size: var(--step--1);
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .ch-arrow {
+    font-family: var(--font-mono);
+    font-size: 1.1em;
+    color: var(--sand);
+    transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+
+  /* Micro-interaction au survol */
+  @media (hover: hover) and (pointer: fine) {
+    .index-link:hover {
+      transform: translateX(4px);
+    }
+
+    .index-link:hover .ch-num,
+    .index-link:hover .ch-title {
+      color: var(--rust);
+    }
+
+    .index-link:hover .ch-leader {
+      border-bottom-color: var(--rust);
+      opacity: 0.9;
+    }
+
+    .index-link:hover .ch-subtitle {
+      color: var(--ink);
+    }
+
+    .index-link:hover .ch-arrow {
+      color: var(--rust);
+      transform: translate(2px, -2px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ch-leader {
+      display: none;
+    }
+
+    .index-link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+      padding: var(--space-2) 0;
+    }
+
+    .ch-right {
+      width: 100%;
+      justify-content: space-between;
+      padding-left: calc(var(--space-2) + 1.2rem);
+    }
   }
 </style>
