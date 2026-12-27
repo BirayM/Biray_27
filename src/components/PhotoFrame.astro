@@ -12,7 +12,7 @@ interface Props {
   };
   ratio?: '4/5' | '3/2' | '1/1' | '2/3';
   rotate?: number;
-  tape?: boolean;
+  tape?: boolean | 'top' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   priority?: boolean;
   class?: string;
 }
@@ -25,6 +25,8 @@ const {
   priority = false,
   class: className = ''
 } = Astro.props;
+
+const tapePlacement = typeof tape === 'string' ? tape : (tape ? 'top' : null);
 
 const hasValidSrc = photo?.src && photo.src.trim().length > 0 && hasPhoto(photo.src);
 const resolvedImage = hasValidSrc && photo?.src ? resolvePhoto(photo.src, 'PhotoFrame') : null;
@@ -48,7 +50,7 @@ if (ratio === '3/2') {
   class={`photo-frame ratio-${ratio.replace('/', '-')} ${className}`}
   style={`--frame-rot: ${rotate}deg; --aspect-ratio: ${ratio};`}
 >
-  {tape && <Tape placement="top" />}
+  {tapePlacement && <Tape placement={tapePlacement} />}
 
   <div class="frame-inner">
     {resolvedImage ? (

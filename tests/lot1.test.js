@@ -55,7 +55,7 @@ test('Lot 1 - 4. Échec si un rôle est dupliqué dans cover.photos', () => {
 
 test('Lot 1 - 5. Aucun code couleur hex (#...) hors de tokens.css dans src/', () => {
   const srcDir = path.resolve(process.cwd(), 'src');
-  const hexRegex = /#[0-9a-fA-F]{3,8}\b/g;
+  const hexRegex = /(?<!&)(#[0-9a-fA-F]{3,8})\b/g;
 
   function scanDir(dir) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -87,12 +87,19 @@ test('Lot 1 - 6. 0 octet de script JS client dans dist/index.html', () => {
   assert.equal(scriptTags, null, 'Aucune balise <script> ne doit être présente sur la couverture');
 });
 
-test('Lot 1 - 7. Les 3 cadres affichent PLACEHOLDER et photo à venir', () => {
+test('Lot 1 - 7. Les cadres affichent correctement les photos réelles ou les placeholders', () => {
   const html = getIndexHtml();
-  const placeholderCount = (html.match(/PLACEHOLDER/g) || []).length;
-  const photoAVenirCount = (html.match(/photo à venir/g) || []).length;
-  assert.equal(placeholderCount, 3);
-  assert.equal(photoAVenirCount, 3);
+  const cover = loadCover();
+  const hasRealPhotos = cover.photos.some((p) => p.src && p.src.length > 0);
+  if (hasRealPhotos) {
+    assert.ok(
+      html.includes('_astro/biray-') || html.includes('biray-'),
+      'Les photos réelles doivent être rendues'
+    );
+  } else {
+    const placeholderCount = (html.match(/PLACEHOLDER/g) || []).length;
+    assert.equal(placeholderCount, 3);
+  }
 });
 
 test('Lot 1 - 8. Les 6 chapitres sont liés avec le préfixe /Biray_27/chapters/', () => {

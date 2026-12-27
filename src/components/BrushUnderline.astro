@@ -10,27 +10,26 @@ const strokeColor = tone === 'rust' ? 'var(--rust)' : 'var(--ink)';
 
 <svg
   class={`brush-underline ${className}`}
-  viewBox="0 0 320 20"
+  viewBox="0 0 280 18"
   fill="none"
   xmlns="http://www.w3.org/2000/svg"
   aria-hidden="true"
   preserveAspectRatio="none"
 >
+  <!-- Tracé irrégulier avec retour à droite -->
   <path
-    d="M3 13C52 4 154 3 317 11C234 16 98 18 18 17"
-    stroke={strokeColor}
-    stroke-width="3.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M4 11C42 4.5 118 3.5 240 8.5C262 9.5 275 11 270 14C264 16.5 250 14.5 238 13C170 8.5 75 11.5 18 15"
+    fill={strokeColor}
+    opacity="0.95"
   />
 </svg>
 
 <style>
   .brush-underline {
     display: block;
-    width: 100%;
-    height: 14px;
-    margin-top: var(--space-1);
-    opacity: 0.95;
+    width: 70%;
+    max-width: 320px;
+    height: 12px;
+    margin-top: var(--space-2);
   }
 </style>

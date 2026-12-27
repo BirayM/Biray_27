@@ -1,14 +1,14 @@
 photos:
   - role: main
-    src: ""
-    alt: ""
-    source: placeholder
+    src: /src/assets/photos/personal/biray-02.jpg
+    alt: "Portrait de Biray en chemise blanche et cravate"
+    source: personnelle
   - role: secondary-1
-    src: ""
-    alt: ""
-    source: placeholder
+    src: /src/assets/photos/personal/biray-13.jpg
+    alt: "Façade illuminée du cinéma Akwaba la nuit avec reflets au sol"
+    source: personnelle
   - role: secondary-2
-    src: ""
-    alt: ""
-    source: placeholder
+    src: /src/assets/photos/personal/biray-09.jpg
+    alt: "Portrait de Biray en chemise claire avec lunettes"
+    source: personnelle
 annotation: "a work in progress"

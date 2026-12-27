@@ -1,13 +1,20 @@
 import type { ImageMetadata } from 'astro';
 
-// En environnement Vite/Astro, import.meta.glob est présent
-// En environnement Node (tests), on initialise un fallback
-const metaGlob = (import.meta as unknown as { glob?: (pattern: string, options: { eager: boolean }) => Record<string, { default?: ImageMetadata }> }).glob;
+// En environnement Vite/Astro, import.meta.glob est transformé statiquement à la compilation
+// En environnement pur Node (tests unitaires sans Vite), le catch capture l'absence d'import.meta.glob
+let rawPhotosMap: Record<string, { default?: ImageMetadata } | ImageMetadata> = {};
+try {
+  rawPhotosMap = import.meta.glob('/src/assets/photos/**/*.{jpg,jpeg,png,webp}', { eager: true });
+} catch {
+  rawPhotosMap = {};
+}
 
-const photosMap: Record<string, { default?: ImageMetadata } | ImageMetadata> =
-  typeof metaGlob === 'function'
-    ? metaGlob('/src/assets/photos/**/*.{jpg,jpeg,png,webp}', { eager: true })
-    : {};
+// Normaliser les clés pour correspondre aux chemins écrits par l'admin : /src/assets/photos/...
+const photosMap: Record<string, { default?: ImageMetadata } | ImageMetadata> = {};
+for (const [key, value] of Object.entries(rawPhotosMap)) {
+  const normalizedKey = key.startsWith('/') ? key : `/${key}`;
+  photosMap[normalizedKey] = value;
+}
 
 /**
  * Résout le chemin d'une photo vers ses métadonnées ImageMetadata.
