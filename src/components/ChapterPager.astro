@@ -11,183 +11,59 @@ const { prevChapter, nextChapter, class: className = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<nav class={`chapter-pager ${className}`} aria-label="Navigation entre chapitres">
-  <div class="pager-grid">
-    {prevChapter ? (
-      <a href={`${base}/chapters/${prevChapter.slug}/`} class="pager-btn pager-prev">
-        <span class="pager-arrow arrow-left" aria-hidden="true">&larr;</span>
-        <div class="pager-text-col">
-          <span class="pager-dir">Chapitre précédent</span>
-          <span class="pager-title">{prevChapter.title}</span>
+<nav class={`pager ${className}`.trim()} aria-label="Chapitres voisins">
+  {prevChapter ? (
+    <a
+      href={`${base}/chapters/${prevChapter.slug}/`}
+      aria-label={`Chapitre précédent : ${prevChapter.title}`}
+    >
+      <div class="sheet">
+        <div class="pp deep torn-t">
+          <span class="mono">&larr; Précédent</span>
+          <b lang="en">{prevChapter.title}</b>
+          <span class="s" lang="en">{prevChapter.subtitle}</span>
         </div>
-      </a>
-    ) : (
-      <a href={`${base}/`} class="pager-btn pager-prev">
-        <span class="pager-arrow arrow-left" aria-hidden="true">&larr;</span>
-        <div class="pager-text-col">
-          <span class="pager-dir">Retour</span>
-          <span class="pager-title">Couverture 2027</span>
-        </div>
-      </a>
-    )}
-
-    {nextChapter && (
-      <a href={`${base}/chapters/${nextChapter.slug}/`} class="pager-btn pager-next">
-        <div class="pager-text-col align-right">
-          <span class="pager-dir">Chapitre suivant</span>
-          <span class="pager-title">{nextChapter.title}</span>
-        </div>
-        <span class="pager-arrow arrow-right" aria-hidden="true">&rarr;</span>
-      </a>
-    )}
-  </div>
-
-  <div class="pager-center-return">
-    <a href={`${base}/`} class="return-cover-link">
-      &larr; Revenir à la couverture
+      </div>
     </a>
-  </div>
+  ) : (
+    <a href={`${base}/`} aria-label="Retour à la couverture">
+      <div class="sheet">
+        <div class="pp deep torn-t">
+          <span class="mono">&larr; Retour</span>
+          <b lang="en">Cover</b>
+          <span class="s">La couverture</span>
+        </div>
+      </div>
+    </a>
+  )}
+
+  {nextChapter ? (
+    <a
+      class="nx"
+      href={`${base}/chapters/${nextChapter.slug}/`}
+      aria-label={`Chapitre suivant : ${nextChapter.title}`}
+    >
+      <div class="sheet">
+        <div class="pp deep torn-t">
+          <span class="mono">Suivant &rarr;</span>
+          <b lang="en">{nextChapter.title}</b>
+          <span class="s" lang="en">{nextChapter.subtitle}</span>
+        </div>
+      </div>
+    </a>
+  ) : (
+    <a
+      class="nx"
+      href={`${base}/annee/`}
+      aria-label="Suivant : L'année mois par mois"
+    >
+      <div class="sheet">
+        <div class="pp deep torn-t">
+          <span class="mono">Suivant &rarr;</span>
+          <b lang="en">The year in traces</b>
+          <span class="s">L'année mois par mois</span>
+        </div>
+      </div>
+    </a>
+  )}
 </nav>
-
-<style>
-  .chapter-pager {
-    width: 100%;
-    margin-top: var(--space-8);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--sand);
-  }
-
-  .pager-grid {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-5);
-    flex-wrap: wrap;
-  }
-
-  /* Même style cartouche éditorial que "Begin reading" */
-  .pager-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-    min-height: 52px;
-    padding: var(--space-3) var(--space-5);
-    background-color: var(--paper-light);
-    border: 1.5px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
-    color: var(--ink);
-    text-decoration: none;
-    transition: background-color var(--dur-fast) var(--ease),
-                color var(--dur-fast) var(--ease),
-                box-shadow var(--dur-fast) var(--ease),
-                transform var(--dur-fast) var(--ease);
-  }
-
-  .pager-prev {
-    justify-content: flex-start;
-  }
-
-  .pager-next {
-    justify-content: flex-end;
-    margin-left: auto;
-  }
-
-  .pager-text-col {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .align-right {
-    text-align: right;
-  }
-
-  .pager-dir {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--ink-soft);
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  .pager-title {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--ink);
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  .pager-arrow {
-    font-size: 1.4em;
-    color: var(--ink);
-    transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-  }
-
-  /* Survol : même comportement percutant que Begin reading */
-  @media (hover: hover) and (pointer: fine) {
-    .pager-btn:hover {
-      background-color: var(--ink);
-      color: var(--sand);
-      box-shadow: 3px 3px 0 var(--rust);
-      transform: translate(-1px, -1px);
-    }
-
-    .pager-btn:hover .pager-dir {
-      color: var(--sand);
-    }
-
-    .pager-btn:hover .pager-title {
-      color: var(--paper);
-    }
-
-    .pager-btn:hover .pager-arrow {
-      color: var(--rust);
-    }
-
-    .pager-btn:hover .arrow-left {
-      transform: translateX(-4px);
-    }
-
-    .pager-btn:hover .arrow-right {
-      transform: translateX(4px);
-    }
-  }
-
-  .pager-center-return {
-    margin-top: var(--space-6);
-    text-align: center;
-  }
-
-  .return-cover-link {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    text-decoration: none;
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  .return-cover-link:hover {
-    color: var(--rust);
-    text-decoration: underline;
-  }
-
-  @media (max-width: 640px) {
-    .pager-grid {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-3);
-    }
-
-    .pager-btn {
-      width: 100%;
-    }
-
-    .pager-next {
-      margin-left: 0;
-    }
-  }
-</style>

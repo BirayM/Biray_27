@@ -1,0 +1,28 @@
+---
+import IssueBadge from './IssueBadge.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div class={`sig in d4 ${className}`.trim()}>
+  <div class="rustfrag sheet" aria-hidden="true">
+    <div class="pp torn-tblr"></div>
+  </div>
+
+  <div class="blk sheet">
+    <div class="pp ink torn-tblr">
+      <p lang="en">
+        <small>NOT JUST DREAMING.</small>
+        <strong>BECOMING.</strong>
+      </p>
+    </div>
+  </div>
+
+  <IssueBadge />
+
+  <p class="hand sig-note">Une trace à la fois.</p>
+</div>

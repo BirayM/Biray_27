@@ -6,7 +6,8 @@ import { z } from 'astro/zod';
 export const OpenerPhotoSchema = z.object({
   src: z.string().default(''),
   alt: z.string().default(''),
-  source: z.enum(['personnelle', 'editoriale', 'placeholder']).default('placeholder')
+  source: z.enum(['personnelle', 'editoriale', 'placeholder']).default('placeholder'),
+  hint: z.string().optional().default('')
 });
 
 export const ChapterSchema = z.object({
@@ -17,12 +18,34 @@ export const ChapterSchema = z.object({
   theme: z.string().optional().default(''),
   layout: z.enum(['a', 'b', 'c']).default('a'),
   tone: z.enum(['paper', 'olive', 'ink', 'sand']).default('paper'),
-  opener: OpenerPhotoSchema.optional().default({ src: '', alt: '', source: 'placeholder' }),
+  cardTone: z.enum(['olive', 'light', 'ink', 'rust', 'sand', 'deep']).default('light'),
+  color: z.enum(['olive', 'ink', 'sand', 'rust', 'ochre', 'sage']).default('sand'),
+  opener: OpenerPhotoSchema.optional().default({ src: '', alt: '', source: 'placeholder', hint: '' }),
   note: z.string().optional().default('')
 });
 
 export type Chapter = z.infer<typeof ChapterSchema>;
 export type OpenerPhoto = z.infer<typeof OpenerPhotoSchema>;
+
+export const CHAPTER_COLORS: Record<string, string> = {
+  'inner-world': 'var(--c-olive)',
+  'the-builder': 'var(--c-ink)',
+  'the-next-chapter': 'var(--c-sand)',
+  'body-and-discipline': 'var(--c-rust)',
+  'own-something': 'var(--c-ochre)',
+  'beyond-myself': 'var(--c-sage)'
+};
+
+export function getChapterColorVar(slugOrColor: string): string {
+  if (CHAPTER_COLORS[slugOrColor]) return CHAPTER_COLORS[slugOrColor];
+  if (slugOrColor === 'olive') return 'var(--c-olive)';
+  if (slugOrColor === 'ink') return 'var(--c-ink)';
+  if (slugOrColor === 'sand') return 'var(--c-sand)';
+  if (slugOrColor === 'rust') return 'var(--c-rust)';
+  if (slugOrColor === 'ochre') return 'var(--c-ochre)';
+  if (slugOrColor === 'sage') return 'var(--c-sage)';
+  return 'var(--c-sand)';
+}
 
 export const ChaptersListSchema = z.array(ChapterSchema).superRefine((chapters, ctx) => {
   const slugs = new Set<string>();

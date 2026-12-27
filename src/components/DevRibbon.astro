@@ -1,0 +1,12 @@
+---
+const isDev = import.meta.env.DEV;
+---
+
+{isDev && (
+  <aside class="ribbon" id="ribbon" role="region" aria-label="Mode d'aperçu">
+    <span id="ribbonTxt">Aperçu avec des exemples fictifs (dev)</span>
+    <button id="toggleEx" type="button" onclick="alert('En mode dev, les 14 exemples fictifs sont affichés pour tester la mise en page. En production (build), seuls les vrais enregistrements sont publiés.')">
+      Info dev
+    </button>
+  </aside>
+)}

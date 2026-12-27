@@ -1,0 +1,33 @@
+---
+import { getChapters } from '../lib/chapters';
+
+interface Props {
+  current?: string; // 'cover' | 'annee' | chapter slug
+  class?: string;
+}
+
+const { current = '', class: className = '' } = Astro.props;
+const chapters = getChapters();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isCover = current === 'cover';
+---
+
+{!isCover && (
+  <nav class={`nav ${className}`.trim()} aria-label="Chapitres">
+    <a href={`${base}/`}>&larr; Cover</a>
+    {chapters.map((ch) => (
+      <a
+        href={`${base}/chapters/${ch.slug}/`}
+        aria-current={current === ch.slug ? 'page' : undefined}
+      >
+        {ch.title}
+      </a>
+    ))}
+    <a
+      href={`${base}/annee/`}
+      aria-current={current === 'annee' ? 'page' : undefined}
+    >
+      L'année
+    </a>
+  </nav>
+)}

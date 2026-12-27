@@ -80,6 +80,16 @@ export function formatDate(date: Date | string): string {
   });
 }
 
+const MONTHS_SHORT_FR = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOÛ', 'SEP', 'OCT', 'NOV', 'DÉC'];
+
+export function formatShortDate(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = MONTHS_SHORT_FR[d.getMonth()];
+  const year = d.getFullYear();
+  return `${day} ${month} ${year}`;
+}
+
 /**
  * Formate une date en code ISO YYYY-MM-DD.
  */

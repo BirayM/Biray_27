@@ -2,71 +2,89 @@
   order: 1
   title: Inner World
   subtitle: Spirituality & Balance
-  theme: >-
-    Spiritualité contemplative, équilibre intérieur, gratitude, réflexion,
-    silence et principes personnels.
+  theme: Spiritualité contemplative, équilibre intérieur, gratitude, réflexion, silence et principes personnels.
   layout: a
   tone: olive
+  cardTone: olive
+  color: olive
+  note: silence first
   opener:
     src: /src/assets/photos/personal/biray-22.jpg
-    source: placeholder
+    alt: Méditation et silence
+    source: personnelle
+    hint: lumière du matin, nature
 - slug: the-builder
   order: 2
   title: The Builder
   subtitle: Tech & Innovation
-  theme: >-
-    Cloud Engineering, DevOps, Kubernetes, Terraform, systèmes distribués,
-    MLOps, IA agentique et orchestration multi-agents.
+  theme: Cloud, DevOps, Kubernetes, Terraform, systèmes distribués, MLOps, IA agentique et orchestration multi-agents.
   layout: c
   tone: ink
+  cardTone: light
+  color: ink
+  note: ship, then polish
   opener:
     src: /src/assets/photos/personal/biray-19.jpg
-    source: placeholder
+    alt: Architecture et build technique
+    source: personnelle
+    hint: bureau réel, terminal, notes
 - slug: the-next-chapter
   order: 3
   title: The Next Chapter
   subtitle: Studies & Opportunities
-  theme: >-
-    Terminer le Master 2, préparer le mémoire et la soutenance, explorer des
-    opportunités internationales financées.
+  theme: Terminer le Master 2, préparer le mémoire et la soutenance, explorer des opportunités internationales financées.
   layout: b
   tone: paper
+  cardTone: ink
+  color: sand
+  note: ''
   opener:
     src: /src/assets/photos/personal/biray-13.jpg
-    source: placeholder
+    alt: Études et diplôme
+    source: personnelle
+    hint: bibliothèque, campus
 - slug: body-and-discipline
   order: 4
   title: Body & Discipline
   subtitle: Health & Strength
-  theme: >-
-    Forme athlétique, force, endurance, entraînement au poids du corps,
-    habitudes durables.
+  theme: Force, endurance, entraînement au poids du corps et habitudes qui tiennent dans la durée.
   layout: a
   tone: sand
+  cardTone: rust
+  color: rust
+  note: one more rep
   opener:
     src: /src/assets/photos/personal/biray-20.jpg
-    source: placeholder
+    alt: Entraînement physique et régularité
+    source: personnelle
+    hint: course, mouvement
 - slug: own-something
   order: 5
   title: Own Something
   subtitle: Entrepreneurship
-  theme: >-
-    Entrepreneuriat, développement de LifeSport, produits ou services utiles,
-    indépendance financière.
+  theme: Entrepreneuriat, développement de LifeSport, produits et services utiles, indépendance financière.
   layout: b
   tone: paper
+  cardTone: sand
+  color: ochre
+  note: ''
   opener:
     src: /src/assets/photos/personal/biray-23.jpg
-    source: placeholder
+    alt: Construction et projets d'entreprise
+    source: personnelle
+    hint: carnet, prototypes
 - slug: beyond-myself
   order: 6
   title: Beyond Myself
   subtitle: Impact & Legacy
-  theme: >-
-    Contribuer à l'écosystème technologique africain : Cloud souverain,
-    infrastructures en Afrique de l'Ouest, souveraineté des données.
+  theme: 'Contribuer à l''écosystème technologique africain : cloud souverain, infrastructures ouest-africaines, souveraineté des données.'
   layout: c
   tone: olive
+  cardTone: deep
+  color: sage
+  note: a long road
   opener:
     src: /src/assets/photos/personal/biray-05.jpg
-    source: placeholder
+    alt: Impact et souveraineté numérique
+    source: personnelle
+    hint: ville ouest-africaine

@@ -1,5 +1,120 @@
-- id: spirituality
+- id: inner-world-1
   chapter: inner-world
-  text: "Rester centré sur sa light. Dieu est en nous et est pour nous"
-  horizon: Toute ma vie
+  text: Prendre chaque matin un moment de silence avant d'ouvrir mon téléphone.
+  horizon: ''
+  order: 1
+  draft: false
+- id: inner-world-2
+  chapter: inner-world
+  text: Noter chaque semaine trois choses pour lesquelles je suis reconnaissant.
+  horizon: ''
+  order: 2
+  draft: false
+- id: inner-world-3
+  chapter: inner-world
+  text: Écrire mes principes personnels et les relire à chaque fin de mois.
+  horizon: ''
   order: 3
+  draft: false
+- id: inner-world-4
+  chapter: inner-world
+  text: 'Tenir une discipline soutenable : écouter ma fatigue et garder un vrai jour de repos par semaine.'
+  horizon: ''
+  order: 4
+  draft: false
+- id: the-builder-1
+  chapter: the-builder
+  text: Passer une certification CI/CD en 2027, après Terraform Associate.
+  horizon: ''
+  order: 1
+  draft: true
+- id: the-builder-2
+  chapter: the-builder
+  text: Construire de bout en bout un projet d'IA agentique déployé sur une infrastructure cloud native, et documenter chaque étape.
+  horizon: ''
+  order: 2
+  draft: true
+- id: the-builder-3
+  chapter: the-builder
+  text: Faire tourner un système multi-agents sur Kubernetes, avec CI/CD et observabilité.
+  horizon: ''
+  order: 3
+  draft: true
+- id: the-builder-4
+  chapter: the-builder
+  text: Livrer au moins une réalisation technique par semaine quand le rythme le permet, et partager ce que j'apprends.
+  horizon: ''
+  order: 4
+  draft: true
+- id: the-next-chapter-1
+  chapter: the-next-chapter
+  text: Valider mon Master 2 et soutenir mon mémoire.
+  horizon: Oct.–nov. 2027 (prévision)
+  order: 1
+  draft: true
+- id: the-next-chapter-2
+  chapter: the-next-chapter
+  text: Candidater à des programmes 100 % financés, second master ou doctorat, en IA agentique et cloud native.
+  horizon: ''
+  order: 2
+  draft: true
+- id: the-next-chapter-3
+  chapter: the-next-chapter
+  text: Travailler mon expression orale en présentant mon travail à voix haute au moins une fois par mois.
+  horizon: ''
+  order: 3
+  draft: true
+- id: body-and-discipline-1
+  chapter: body-and-discipline
+  text: M'entraîner au poids du corps au moins trois fois par semaine.
+  horizon: ''
+  order: 1
+  draft: true
+- id: body-and-discipline-2
+  chapter: body-and-discipline
+  text: Courir régulièrement pour construire mon endurance.
+  horizon: ''
+  order: 2
+  draft: true
+- id: body-and-discipline-3
+  chapter: body-and-discipline
+  text: 'Mesurer ma progression chaque mois avec des tests simples : pompes, tractions, gainage.'
+  horizon: ''
+  order: 3
+  draft: true
+- id: own-something-1
+  chapter: own-something
+  text: Développer LifeSport en construisant et en documentant ses offres de services numériques.
+  horizon: ''
+  order: 1
+  draft: true
+- id: own-something-2
+  chapter: own-something
+  text: Lancer un premier produit ou service utile et le tester avec de vrais utilisateurs.
+  horizon: ''
+  order: 2
+  draft: true
+- id: own-something-3
+  chapter: own-something
+  text: Construire pas à pas des revenus durables, vers l'indépendance financière.
+  horizon: ''
+  order: 3
+  draft: true
+- id: beyond-myself-1
+  chapter: beyond-myself
+  text: Partager publiquement ce que j'apprends sur le cloud et l'IA, pour aider d'autres apprenants en Afrique de l'Ouest.
+  horizon: ''
+  order: 1
+  draft: true
+- id: beyond-myself-2
+  chapter: beyond-myself
+  text: Poser les bases d'un projet autour du cloud souverain ou de la souveraineté des données en Afrique.
+  horizon: ''
+  order: 2
+  draft: true
+- id: beyond-myself-3
+  chapter: beyond-myself
+  text: Contribuer à un jeu de données ou à un projet open source utile à l'IA africaine.
+  horizon: ''
+  order: 3
+  draft: true

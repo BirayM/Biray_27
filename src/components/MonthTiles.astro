@@ -1,0 +1,101 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Chapter } from '../lib/chapters';
+import { CHAPTER_COLORS } from '../lib/chapters';
+
+interface Props {
+  entries: Entry[];
+  chapters: Chapter[];
+  class?: string;
+}
+
+const { entries = [], chapters = [], class: className = '' } = Astro.props;
+
+const MONTH_NAMES = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+];
+
+const TORNS = ['b', 'rb', 'tb', 't', 'lt', 'b', 'tb', 'rb', 't', 'b', 'lt', 'tb'];
+
+// Group entries per month index (0 to 11)
+const perMonth: Entry[][] = Array.from({ length: 12 }, () => []);
+for (const entry of entries) {
+  const d = new Date(entry.data.date);
+  const m = d.getMonth();
+  if (m >= 0 && m < 12) {
+    perMonth[m].push(entry);
+  }
+}
+
+const maxCount = Math.max(0, ...perMonth.map((l) => l.length));
+---
+
+<ol class={`mtiles ${className}`.trim()}>
+  {perMonth.map((monthEntries, i) => {
+    const count = monthEntries.length;
+    const isTop = count > 0 && count === maxCount;
+    const tone = isTop ? 'ink' : count > 0 ? '' : 'paper';
+    const num = String(i + 1).padStart(2, '0');
+    const tornVal = TORNS[i] || 'b';
+
+    return (
+      <li
+        class={`mt ${count === 0 ? 'zero' : ''} ${isTop ? 'top' : ''}`.trim()}
+        data-month-idx={i}
+      >
+        <span class="nowtab mono" style="display: none;">CE MOIS-CI</span>
+        <button
+          type="button"
+          data-month={i + 1}
+          disabled={count === 0}
+          aria-label={`${MONTH_NAMES[i]} 2027 : ${count} trace${count > 1 ? 's' : ''}`}
+        >
+          <div class="sheet">
+            <div class={`pp ${tone} torn-${tornVal}`.trim()}>
+              <span class="mn">{num}</span>
+              <span class="mname mono caps">{MONTH_NAMES[i]}</span>
+              <span class="cnt">
+                <b>{count || '—'}</b>
+                {count > 0 ? ` trace${count > 1 ? 's' : ''}` : ''}
+              </span>
+              <span class="cdots">
+                {monthEntries.map((e) => (
+                  <i
+                    class={`k-${e.data.kind}`}
+                    style={`--c: ${CHAPTER_COLORS[e.data.chapter] || 'var(--sand)'};`}
+                    title={chapters.find((c) => c.slug === e.data.chapter)?.title || e.data.chapter}
+                  />
+                ))}
+              </span>
+            </div>
+          </div>
+        </button>
+      </li>
+    );
+  })}
+</ol>
+
+<div class="legend mono">
+  {chapters.map((c) => (
+    <span>
+      <i class="chip" style={`--c: ${CHAPTER_COLORS[c.slug]};`} />
+      <span lang="en">{c.title}</span>
+    </span>
+  ))}
+</div>
+
+<div class="legend mono">
+  <span>
+    <span class="cdots"><i class="k-realisation" style="--c: var(--ink);" /></span>
+    réalisation
+  </span>
+  <span>
+    <span class="cdots"><i class="k-etape" style="--c: var(--ink);" /></span>
+    étape
+  </span>
+  <span>
+    <span class="cdots"><i class="k-reflexion" style="--c: var(--ink);" /></span>
+    réflexion
+  </span>
+</div>

@@ -2,11 +2,10 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Masthead from '../../components/Masthead.astro';
-import PaperSheet from '../../components/PaperSheet.astro';
-import PhotoCluster from '../../components/PhotoCluster.astro';
-import Lightbox from '../../components/Lightbox.astro';
+import ChapterNav from '../../components/ChapterNav.astro';
+import PhotoFrame from '../../components/PhotoFrame.astro';
 import { getChapter } from '../../lib/chapters';
-import { getVisibleEntries, getEntriesByChapter, formatDate, formatISODate, type Entry } from '../../lib/entries';
+import { getVisibleEntries, getEntriesByChapter, formatDate, formatShortDate, type Entry } from '../../lib/entries';
 import { getIntention } from '../../lib/intentions';
 
 export async function getStaticPaths() {
@@ -35,10 +34,9 @@ const nextEntry = currIdx < chapterEntries.length - 1 ? chapterEntries[currIdx +
 // Rendu du corps Markdown
 const { Content } = await render(entry);
 const hasPhotos = entry.data.photos && entry.data.photos.length > 0;
+const isDev = import.meta.env.DEV;
 
-// Estimation du temps de lecture
-const wordCount = (entry.body || '').split(/\s+/).filter(Boolean).length + entry.data.summary.split(/\s+/).filter(Boolean).length;
-const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 180));
+const kindLabel = entry.data.kind === 'realisation' ? 'Réalisation' : entry.data.kind === 'etape' ? 'Étape' : 'Réflexion';
 ---
 
 <BaseLayout
@@ -46,390 +44,115 @@ const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 180));
   description={entry.data.summary}
   transitions={true}
 >
-  <div class="journal-page">
-    <div class="journal-container">
-      <!-- 1. Masthead & Navigation haute -->
-      <div class="journal-top-bar">
-        <Masthead compact={true} class="journal-masthead" />
-        <nav class="journal-breadcrumb" aria-label="Fil d'Ariane">
-          <a href={`${base}/`} class="crumb-link">Couverture</a>
-          <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-          {chapter && (
-            <a href={`${base}/chapters/${chapter.slug}/`} class="crumb-link">
-              {chapter.title}
+  <Masthead />
+  <ChapterNav current={chapter?.slug} />
+
+  <main id="main" tabindex="-1" style="margin-top: 32px;">
+    <article class="sheet">
+      <div class="pp torn-b" style="padding: clamp(24px, 4vw, 52px);">
+        <p class="lab mono">
+          <span>{formatDate(entry.data.date)}</span>
+          {chapter && <span lang="en">{chapter.title}</span>}
+          <span>{kindLabel}</span>
+          {isDev && entry.data.draft && <span class="tag ex">EXEMPLE FICTIF</span>}
+        </p>
+
+        <h1 style="font: 600 var(--s3) / 1.04 var(--serif); font-variant-numeric: lining-nums; margin: 14px 0 12px;">
+          {entry.data.title}
+        </h1>
+
+        {entry.data.summary && (
+          <p class="lede2">{entry.data.summary}</p>
+        )}
+
+        {intention && (
+          <p class="linkint">
+            Intention liée : {intention.text}
+          </p>
+        )}
+
+        {hasPhotos && (
+          <div class="gal">
+            {entry.data.photos!.map((p, i) => (
+              <PhotoFrame
+                photo={p}
+                ratio={i === 0 ? '3/2' : '1/1'}
+                hint={chapter?.opener?.hint}
+              />
+            ))}
+          </div>
+        )}
+
+        {entry.body && entry.body.trim().length > 0 && (
+          <div class="bodytxt">
+            <Content />
+          </div>
+        )}
+
+        {entry.data.link && (
+          <div style="margin-top: 24px;">
+            <a
+              href={entry.data.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="lnk"
+            >
+              Preuve externe &nearr;
             </a>
-          )}
-          <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-          <span class="crumb-current">{entry.data.title}</span>
-        </nav>
+          </div>
+        )}
       </div>
+    </article>
 
-      <!-- 2. Corps de la réalisation -->
-      <main id="main-content" class="journal-main">
-        <PaperSheet tone="light" torn={['bottom']} class="journal-sheet">
-          <header class="entry-header">
-            <div class="entry-meta">
-              <time datetime={formatISODate(entry.data.date)} class="entry-date">
-                {formatDate(entry.data.date)}
-              </time>
-              <span class="badge-kind">{entry.data.kind}</span>
-              <span class="badge-reading">LECTURE : {readingTimeMinutes} MIN</span>
-              {entry.data.draft && <span class="badge-draft">Brouillon (dev)</span>}
-
-              {intention && (
-                <span class="badge-intention">
-                  Intention : {intention.text}
-                </span>
-              )}
+    <nav class="pager" aria-label="Navigation entre notes">
+      {prevEntry ? (
+        <a href={`${base}/journal/${prevEntry.id}/`}>
+          <div class="sheet">
+            <div class="pp deep torn-t">
+              <span class="mono">&larr; Précédente</span>
+              <b>{prevEntry.data.title}</b>
+              <span class="s">{formatShortDate(prevEntry.data.date)}</span>
             </div>
-
-            <h1 class="entry-title">{entry.data.title}</h1>
-            <p class="entry-summary">{entry.data.summary}</p>
-          </header>
-
-          <!-- Galerie de photos de la réalisation -->
-          {hasPhotos && (
-            <section class="journal-gallery" aria-label="Photographies associées">
-              <PhotoCluster photos={entry.data.photos} entryId={entry.id} />
-            </section>
-          )}
-
-          <!-- Note longue en Markdown -->
-          {entry.body && entry.body.trim().length > 0 && (
-            <section class="journal-markdown" aria-label="Notes détaillées">
-              <Content />
-            </section>
-          )}
-
-          <!-- Lien de preuve externe -->
-          {entry.data.link && (
-            <footer class="journal-footer">
-              <a href={entry.data.link} target="_blank" rel="noopener noreferrer" class="proof-link">
-                Preuve vérifiable : {entry.data.link} &nearr;
-              </a>
-            </footer>
-          )}
-        </PaperSheet>
-
-        <!-- Navigation précédente / suivante au sein du même chapitre -->
-        <nav class="journal-pager" aria-label="Navigation entre notes">
-          <div class="pager-row">
-            {prevEntry ? (
-              <a href={`${base}/journal/${prevEntry.id}/`} class="pager-item prev">
-                <span class="pager-label">&larr; Réalisation précédente</span>
-                <span class="pager-name">{prevEntry.data.title}</span>
-              </a>
-            ) : (
-              <div></div>
-            )}
-
-            {nextEntry ? (
-              <a href={`${base}/journal/${nextEntry.id}/`} class="pager-item next">
-                <span class="pager-label">Réalisation suivante &rarr;</span>
-                <span class="pager-name">{nextEntry.data.title}</span>
-              </a>
-            ) : (
-              <div></div>
-            )}
           </div>
-
-          <div class="pager-back-chapter">
-            {chapter && (
-              <a href={`${base}/chapters/${chapter.slug}/`} class="back-link">
-                &larr; Retour au chapitre {chapter.title}
-              </a>
-            )}
+        </a>
+      ) : chapter ? (
+        <a href={`${base}/chapters/${chapter.slug}/`}>
+          <div class="sheet">
+            <div class="pp deep torn-t">
+              <span class="mono">&larr; Chapitre</span>
+              <b lang="en">{chapter.title}</b>
+              <span class="s">Retour aux notes</span>
+            </div>
           </div>
-        </nav>
-      </main>
-    </div>
+        </a>
+      ) : null}
 
-    <!-- Visionneuse d'images native (<dialog>) -->
-    <Lightbox />
-  </div>
+      {nextEntry ? (
+        <a class="nx" href={`${base}/journal/${nextEntry.id}/`}>
+          <div class="sheet">
+            <div class="pp deep torn-t">
+              <span class="mono">Suivante &rarr;</span>
+              <b>{nextEntry.data.title}</b>
+              <span class="s">{formatShortDate(nextEntry.data.date)}</span>
+            </div>
+          </div>
+        </a>
+      ) : (
+        <a class="nx" href={`${base}/annee/`}>
+          <div class="sheet">
+            <div class="pp deep torn-t">
+              <span class="mono">Vue annuelle &rarr;</span>
+              <b>The year in traces</b>
+              <span class="s">L'année complète</span>
+            </div>
+          </div>
+        </a>
+      )}
+    </nav>
+  </main>
+
+  <footer class="site mono">
+    <span>THE MAKING OF ME — 2027 · Personal archive</span>
+    <span>Not just dreaming. Becoming.</span>
+  </footer>
 </BaseLayout>
-
-<style>
-  .journal-page {
-    min-height: 100svh;
-    width: 100%;
-    padding: var(--space-5) var(--space-6);
-    display: flex;
-    justify-content: center;
-    overflow-x: hidden;
-  }
-
-  .journal-container {
-    width: 100%;
-    max-width: 860px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .journal-top-bar {
-    border-bottom: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    padding-bottom: var(--space-4);
-    margin-bottom: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .journal-breadcrumb {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .crumb-link {
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-
-  .crumb-link:hover {
-    color: var(--rust);
-    text-decoration: underline;
-  }
-
-  .crumb-sep {
-    color: var(--sand);
-  }
-
-  .crumb-current {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .journal-sheet {
-    padding: var(--space-6) var(--space-7);
-    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    box-shadow: var(--shadow-sheet);
-  }
-
-  .entry-header {
-    border-bottom: 1px solid color-mix(in srgb, var(--sand) 40%, transparent);
-    padding-bottom: var(--space-5);
-    margin-bottom: var(--space-6);
-  }
-
-  .entry-meta {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    margin-bottom: var(--space-3);
-    flex-wrap: wrap;
-  }
-
-  .badge-kind {
-    background-color: var(--paper-deep);
-    color: var(--ink);
-    padding: 2px 6px;
-    border-radius: var(--radius);
-    text-transform: uppercase;
-    font-size: calc(var(--step--1) * 0.9);
-  }
-
-  .badge-reading {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    letter-spacing: 0.05em;
-  }
-
-  .badge-draft {
-    background-color: color-mix(in srgb, var(--rust) 18%, transparent);
-    color: var(--rust);
-    padding: 2px 6px;
-    border-radius: var(--radius);
-  }
-
-  .badge-intention {
-    background-color: color-mix(in srgb, var(--olive) 15%, transparent);
-    color: var(--olive);
-    padding: 2px 6px;
-    border-radius: var(--radius);
-  }
-
-  .entry-title {
-    font-family: var(--font-editorial);
-    font-size: var(--step-3);
-    font-weight: 600;
-    line-height: 1.1;
-    margin: 0 0 var(--space-3) 0;
-  }
-
-  .entry-summary {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    line-height: 1.45;
-    color: var(--ink-soft);
-    margin: 0;
-  }
-
-  .journal-gallery {
-    margin: var(--space-6) 0;
-  }
-
-  /* Corps Markdown : largeur <= 68 caractères */
-  .journal-markdown {
-    max-width: 68ch;
-    margin: var(--space-6) 0;
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    line-height: 1.6;
-    color: var(--ink);
-  }
-
-  /* Lettrine éditoriale (Drop cap) sur le premier paragraphe */
-  .journal-markdown > :global(p:first-of-type)::first-letter {
-    font-family: var(--font-editorial);
-    font-style: italic;
-    font-size: 3.6em;
-    float: left;
-    line-height: 0.78;
-    margin-right: var(--space-2);
-    margin-top: 4px;
-    color: var(--rust);
-    font-weight: 600;
-  }
-
-  .journal-markdown :global(p) {
-    margin-bottom: var(--space-4);
-  }
-
-  .journal-markdown :global(h2) {
-    font-family: var(--font-editorial);
-    font-size: var(--step-2);
-    margin: var(--space-6) 0 var(--space-3) 0;
-  }
-
-  .journal-markdown :global(ul), .journal-markdown :global(ol) {
-    padding-left: var(--space-5);
-    margin-bottom: var(--space-4);
-  }
-
-  .journal-footer {
-    padding-top: var(--space-4);
-    border-top: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    margin-top: var(--space-6);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-  }
-
-  .proof-link {
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .proof-link:hover {
-    color: var(--rust);
-  }
-
-  .journal-pager {
-    margin-top: var(--space-7);
-    padding-top: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .pager-row {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-  }
-
-  .pager-item {
-    display: inline-flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-height: 52px;
-    padding: var(--space-3) var(--space-5);
-    background-color: var(--paper-light);
-    border: 1.5px solid var(--ink);
-    box-shadow: 2px 2px 0 var(--ink);
-    text-decoration: none;
-    color: var(--ink);
-    max-width: 48%;
-    transition: background-color var(--dur-fast) var(--ease),
-                color var(--dur-fast) var(--ease),
-                box-shadow var(--dur-fast) var(--ease),
-                transform var(--dur-fast) var(--ease);
-  }
-
-  .pager-item.next {
-    text-align: right;
-    margin-left: auto;
-  }
-
-  .pager-label {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-soft);
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  .pager-name {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    font-weight: 500;
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pager-item:hover {
-      background-color: var(--ink);
-      color: var(--sand);
-      box-shadow: 3px 3px 0 var(--rust);
-      transform: translate(-1px, -1px);
-    }
-
-    .pager-item:hover .pager-label {
-      color: var(--sand);
-    }
-
-    .pager-item:hover .pager-name {
-      color: var(--paper);
-    }
-  }
-
-  .pager-back-chapter {
-    text-align: center;
-    padding-top: var(--space-3);
-  }
-
-  .back-link {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-
-  .back-link:hover {
-    color: var(--rust);
-    text-decoration: underline;
-  }
-
-  @media (max-width: 640px) {
-    .journal-page {
-      padding: var(--space-3);
-    }
-    .journal-sheet {
-      padding: var(--space-4);
-    }
-    .pager-item {
-      max-width: 100%;
-    }
-  }
-</style>

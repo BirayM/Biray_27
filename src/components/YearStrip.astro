@@ -1,0 +1,46 @@
+---
+import type { Entry } from '../lib/entries';
+
+interface Props {
+  entries: Entry[];
+  class?: string;
+}
+
+const { entries = [], class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const MONTH_NAMES = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+];
+const MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+// Count entries per month (0 to 11)
+const countsByMonth = Array(12).fill(0);
+for (const entry of entries) {
+  const d = new Date(entry.data.date);
+  const m = d.getMonth();
+  if (m >= 0 && m < 12) {
+    countsByMonth[m] += 1;
+  }
+}
+---
+
+<a
+  class={`ystrip ${className}`.trim()}
+  href={`${base}/annee/`}
+  aria-label="Voir l'année : traces de ce chapitre par mois"
+>
+  {countsByMonth.map((n, i) => {
+    const level = Math.min(n, 2);
+    return (
+      <span
+        class={`yc l${level}`}
+        title={`${MONTH_NAMES[i]} : ${n} trace${n > 1 ? 's' : ''}`}
+      >
+        <i />
+        <b>{MONTH_INITIALS[i]}</b>
+      </span>
+    );
+  })}
+</a>

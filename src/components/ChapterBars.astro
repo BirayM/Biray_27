@@ -1,0 +1,35 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Chapter } from '../lib/chapters';
+import { CHAPTER_COLORS } from '../lib/chapters';
+
+interface Props {
+  entries: Entry[];
+  chapters: Chapter[];
+  class?: string;
+}
+
+const { entries = [], chapters = [], class: className = '' } = Astro.props;
+
+const counts = chapters.map((c) => entries.filter((e) => e.data.chapter === c.slug).length);
+const maxCount = Math.max(1, ...counts);
+---
+
+<div class={`bars ${className}`.trim()}>
+  {chapters.map((c) => {
+    const n = entries.filter((e) => e.data.chapter === c.slug).length;
+    const pct = Math.round((n / maxCount) * 100);
+    return (
+      <div class="bar">
+        <span lang="en">
+          <i class="chip" style={`--c: ${CHAPTER_COLORS[c.slug]};`} />
+          {c.title}
+        </span>
+        <span class="tr">
+          <i style={`width: ${pct}%; background: ${CHAPTER_COLORS[c.slug]};`} />
+        </span>
+        <b>{n}</b>
+      </div>
+    );
+  })}
+</div>

@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import DevRibbon from '../components/DevRibbon.astro';
 import '../styles/base.css';
 import cormorant600Woff2 from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url';
 
@@ -61,7 +62,10 @@ const ogImageUrl = image ? new URL(image, siteUrl).toString() : `${siteUrl}${bas
     {transitions && <ClientRouter />}
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
-    <slot />
+    <a href="#main" class="skip">Aller au contenu principal</a>
+    <div class="wrap">
+      <slot />
+    </div>
+    <DevRibbon />
   </body>
 </html>

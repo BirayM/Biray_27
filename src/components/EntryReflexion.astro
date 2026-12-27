@@ -1,143 +1,19 @@
 ---
 import type { Entry } from '../lib/entries';
-import type { Intention } from '../lib/intentions';
 import { formatDate } from '../lib/entries';
 
 interface Props {
   entry: Entry;
-  intention?: Intention;
   class?: string;
 }
 
-const { entry, intention, class: className = '' } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const hasBody = entry.body && entry.body.trim().length > 0;
+const { entry, class: className = '' } = Astro.props;
+const isDev = import.meta.env.DEV;
+const isExample = isDev && entry.data.draft;
 ---
 
-<article
-  id={`entry-${entry.id}`}
-  class={`entry-reflexion ${className}`}
-  data-intention={entry.data.intention || undefined}
->
-  <div class="reflexion-inner">
-    <div class="reflexion-meta">
-      <span class="reflexion-date">{formatDate(entry.data.date)}</span>
-      <span class="badge-kind">Réflexion</span>
-      {entry.data.draft && <span class="badge-draft">Brouillon</span>}
-      {intention && (
-        <span class="badge-intention" title={intention.text}>
-          &rarr; {intention.text.slice(0, 35)}...
-        </span>
-      )}
-    </div>
-
-    <h3 class="reflexion-title">
-      <a href={`${base}/journal/${entry.id}/`} class="reflexion-link">
-        « {entry.data.title} »
-      </a>
-    </h3>
-
-    <p class="reflexion-summary">{entry.data.summary}</p>
-
-    {hasBody && (
-      <div class="reflexion-footer">
-        <a href={`${base}/journal/${entry.id}/`} class="read-note">
-          Lire la note complète &rarr;
-        </a>
-      </div>
-    )}
-  </div>
+<article class={`ent e-refl ${className}`.trim()} id={`entry-${entry.id}`}>
+  <blockquote>{entry.data.title}</blockquote>
+  <span class="hand">{formatDate(entry.data.date)}</span>
+  {isExample && <span class="tag ex">EXEMPLE</span>}
 </article>
-
-<style>
-  .entry-reflexion {
-    width: 100%;
-    margin-bottom: var(--space-6);
-    padding-left: var(--space-4);
-    border-left: 3px solid var(--sand);
-  }
-
-  .reflexion-inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .reflexion-meta {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-  }
-
-  .reflexion-date {
-    font-family: var(--font-hand);
-    font-size: var(--step-0);
-    color: var(--ink-soft);
-  }
-
-  .badge-kind {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--sand);
-    font-weight: 500;
-    text-transform: uppercase;
-  }
-
-  .badge-draft {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    background-color: color-mix(in srgb, var(--rust) 18%, transparent);
-    color: var(--rust);
-    padding: 1px 4px;
-    border-radius: var(--radius);
-  }
-
-  .badge-intention {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-  }
-
-  .reflexion-title {
-    font-family: var(--font-editorial);
-    font-size: var(--step-2);
-    font-style: italic;
-    font-weight: 500;
-    line-height: 1.25;
-    margin: 0;
-  }
-
-  .reflexion-link {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .reflexion-link:hover {
-    color: var(--rust);
-  }
-
-  .reflexion-summary {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    color: var(--ink);
-    line-height: 1.5;
-    margin: 0;
-  }
-
-  .reflexion-footer {
-    margin-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-  }
-
-  .read-note {
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-
-  .read-note:hover {
-    color: var(--rust);
-    text-decoration: underline;
-  }
-</style>

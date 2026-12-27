@@ -4,83 +4,24 @@ interface Props {
 }
 
 const { class: className = '' } = Astro.props;
-// U+00BA : Masculine Ordinal Indicator "º"
-const issueLabel = 'ISSUE N\u00BA 001';
+
+// Barcode widths array from v2-logic.js
+const w = [2,1,1,3,1,2,1,1,2,3,1,1,2,1,3,1,2,1,1,2,1,3,1,1,2,2,1,3,1,1];
+let curX = 0;
+const rects: { x: number; width: number }[] = [];
+w.forEach((v, i) => {
+  if (i % 2 === 0) {
+    rects.push({ x: curX, width: v });
+  }
+  curX += v + 1;
+});
 ---
 
-<div class={`issue-badge ${className}`}>
-  <div class="issue-meta">
-    <span class="issue-num">{issueLabel}</span>
-    <span class="issue-dates">JAN — DEC 2027</span>
-  </div>
-
-  <svg
-    class="issue-barcode"
-    viewBox="0 0 140 28"
-    fill="currentColor"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <!-- Barcode strips -->
-    <rect x="0" y="0" width="3" height="28" />
-    <rect x="5" y="0" width="2" height="28" />
-    <rect x="10" y="0" width="4" height="28" />
-    <rect x="17" y="0" width="1" height="28" />
-    <rect x="21" y="0" width="3" height="28" />
-    <rect x="27" y="0" width="2" height="28" />
-    <rect x="32" y="0" width="5" height="28" />
-    <rect x="40" y="0" width="2" height="28" />
-    <rect x="45" y="0" width="1" height="28" />
-    <rect x="49" y="0" width="4" height="28" />
-    <rect x="56" y="0" width="2" height="28" />
-    <rect x="61" y="0" width="3" height="28" />
-    <rect x="67" y="0" width="1" height="28" />
-    <rect x="71" y="0" width="4" height="28" />
-    <rect x="78" y="0" width="2" height="28" />
-    <rect x="83" y="0" width="5" height="28" />
-    <rect x="91" y="0" width="2" height="28" />
-    <rect x="96" y="0" width="3" height="28" />
-    <rect x="102" y="0" width="1" height="28" />
-    <rect x="106" y="0" width="4" height="28" />
-    <rect x="113" y="0" width="2" height="28" />
-    <rect x="118" y="0" width="3" height="28" />
-    <rect x="124" y="0" width="2" height="28" />
-    <rect x="129" y="0" width="4" height="28" />
-    <rect x="136" y="0" width="2" height="28" />
+<div class={`badge ${className}`.trim()} aria-label="ISSUE Nº 001">
+  <span class="mono caps">Issue N<span class="ord">o</span> 001<br>Jan — Dec 2027</span>
+  <svg viewBox={`0 0 ${curX} 30`} aria-hidden="true" fill="var(--ink)">
+    {rects.map((r) => (
+      <rect x={r.x} y="0" width={r.width} height="30" />
+    ))}
   </svg>
 </div>
-
-<style>
-  .issue-badge {
-    display: inline-flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--ink);
-    background-color: var(--paper-light);
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgb(25 25 22 / 0.1);
-    user-select: none;
-    max-width: fit-content;
-  }
-
-  .issue-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    letter-spacing: 0.1em;
-    font-weight: 500;
-  }
-
-  .issue-dates {
-    color: var(--ink-soft);
-  }
-
-  .issue-barcode {
-    width: 100%;
-    height: 22px;
-    opacity: 0.85;
-  }
-</style>

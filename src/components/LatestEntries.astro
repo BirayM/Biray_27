@@ -1,0 +1,45 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Chapter } from '../lib/chapters';
+import { formatShortDate } from '../lib/entries';
+import { CHAPTER_COLORS } from '../lib/chapters';
+
+interface Props {
+  entries: Entry[];
+  chapters: Chapter[];
+  limit?: number;
+  class?: string;
+}
+
+const { entries = [], chapters = [], limit = 6, class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const chaptersMap = Object.fromEntries(chapters.map((c) => [c.slug, c.title]));
+const sorted = entries
+  .slice()
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
+  .slice(0, limit);
+---
+
+{sorted.length > 0 ? (
+  <ul class={`latest ${className}`.trim()}>
+    {sorted.map((e) => (
+      <li>
+        <a href={`${base}/journal/${e.id}/`} data-open={e.id}>
+          <span class="mono">{formatShortDate(e.data.date)}</span>
+          <span class="t">{e.data.title}</span>
+          <span class="mono" lang="en">
+            <i class="chip" style={`--c: ${CHAPTER_COLORS[e.data.chapter] || 'var(--sand)'};`} />
+            {chaptersMap[e.data.chapter] || e.data.chapter}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : (
+  <div class="sheet">
+    <div class="pp torn-tb">
+      <p class="hand">Les premières traces arrivent en janvier.</p>
+    </div>
+  </div>
+)}

@@ -1,0 +1,88 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Chapter } from '../lib/chapters';
+import { CHAPTER_COLORS } from '../lib/chapters';
+
+interface Props {
+  entries: Entry[];
+  chapters: Chapter[];
+  class?: string;
+}
+
+const { entries = [], chapters = [], class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const MONTH_NAMES = [
+  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+];
+const MONTH_SHORT = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOÛ', 'SEP', 'OCT', 'NOV', 'DÉC'];
+
+// Total per month
+const monthTotals = Array(12).fill(0);
+for (const e of entries) {
+  const m = new Date(e.data.date).getMonth();
+  if (m >= 0 && m < 12) {
+    monthTotals[m] += 1;
+  }
+}
+---
+
+<table class={`grid-y ${className}`.trim()}>
+  <caption class="vh">Nombre de traces par chapitre et par mois en 2027</caption>
+  <thead>
+    <tr>
+      <th class="ch" scope="col">Chapitre</th>
+      {MONTH_SHORT.map((m, i) => (
+        <th scope="col" data-matrix-col={i}>
+          <abbr title={MONTH_NAMES[i]}>{m}</abbr>
+        </th>
+      ))}
+      <th class="tot" scope="col">&Sigma;</th>
+    </tr>
+  </thead>
+  <tbody>
+    {chapters.map((c) => {
+      const chapterEntries = entries.filter((e) => e.data.chapter === c.slug);
+      return (
+        <tr>
+          <th class="ch" scope="row">
+            <a href={`${base}/chapters/${c.slug}/`} lang="en">
+              <i class="chip" style={`--c: ${CHAPTER_COLORS[c.slug]};`} />
+              {c.title}
+            </a>
+          </th>
+          {Array.from({ length: 12 }).map((_, i) => {
+            const cell = chapterEntries.filter((e) => new Date(e.data.date).getMonth() === i);
+            return (
+              <td data-matrix-cell={i}>
+                {cell.length > 0 && (
+                  <span class="cdots sm">
+                    {cell.map((e) => (
+                      <i
+                        class={`k-${e.data.kind}`}
+                        style={`--c: ${CHAPTER_COLORS[c.slug]};`}
+                        title={c.title}
+                      />
+                    ))}
+                  </span>
+                )}
+                <span class="vh">{cell.length}</span>
+              </td>
+            );
+          })}
+          <td class="tot">{chapterEntries.length}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th class="ch mono" scope="row">Total</th>
+      {monthTotals.map((tot) => (
+        <td>{tot || ''}</td>
+      ))}
+      <td class="tot">{entries.length}</td>
+    </tr>
+  </tfoot>
+</table>

@@ -1,0 +1,66 @@
+---
+import PhotoFrame from './PhotoFrame.astro';
+import { getCover } from '../lib/cover';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const cover = getCover();
+
+const mainPhoto = cover.photos.find((p) => p.role === 'main');
+const sec1Photo = cover.photos.find((p) => p.role === 'secondary-1');
+const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
+---
+
+<div class={`collage in d1 ${className}`.trim()} aria-label="Collage de photos">
+  <div class="olv sheet">
+    <div class="pp torn-tblr"></div>
+  </div>
+  <div class="rtab sheet" aria-hidden="true">
+    <div class="pp torn-tblr"></div>
+  </div>
+
+  <PhotoFrame
+    photo={mainPhoto}
+    ratio="4/5"
+    hint="portrait principal"
+    tape="left:36%;top:-12px;transform:rotate(-4deg)"
+    priority={true}
+    class="f-main"
+  />
+
+  <PhotoFrame
+    photo={sec1Photo}
+    ratio="3/2"
+    hint="lieu"
+    tape="right:-10px;top:-10px;transform:rotate(14deg)"
+    class="f-b"
+  />
+
+  <PhotoFrame
+    photo={sec2Photo}
+    ratio="1/1"
+    hint="moment"
+    class="f-c"
+  />
+
+  <p class="note-c hand">
+    <svg viewBox="0 0 44 28" aria-hidden="true" style="transform:rotate(-40deg)">
+      <path
+        d="M42 18 C 30 8, 18 6, 6 12 M13 6 L5 12 L13 17"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <span lang="en">{cover.annotation || 'a work in progress'}</span>
+  </p>
+
+  <p class="spine mono caps" aria-hidden="true">
+    Notes from the process — A work in progress
+  </p>
+</div>

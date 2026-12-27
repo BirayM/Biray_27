@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Masthead from '../components/Masthead.astro';
+import ChapterNav from '../components/ChapterNav.astro';
+import MonthTiles from '../components/MonthTiles.astro';
+import YearMatrix from '../components/YearMatrix.astro';
+import ChapterBars from '../components/ChapterBars.astro';
+import LatestEntries from '../components/LatestEntries.astro';
+import EntryDialog from '../components/EntryDialog.astro';
+import { getChapters } from '../lib/chapters';
+import { getVisibleEntries } from '../lib/entries';
+import { getAllIntentions } from '../lib/intentions';
+
+const chapters = getChapters();
+const entries = await getVisibleEntries();
+const intentions = getAllIntentions();
+
+// Active months count
+const monthsSet = new Set(entries.map((e) => new Date(e.data.date).getMonth()));
+const activeMonths = monthsSet.size;
+
+const isDev = import.meta.env.DEV;
+const hasDraftExamples = entries.some((e) => e.data.draft);
+---
+
+<BaseLayout
+  title="L'année — The Making of Me 2027"
+  description="Vue complète de l'année 2027 mois par mois : calendrier, matrice par chapitre, répartition des efforts et dernières traces."
+  transitions={true}
+>
+  <Masthead />
+  <ChapterNav current="annee" />
+
+  <main id="main" tabindex="-1">
+    <section class="yh in">
+      <div class="t">
+        <p class="kick" id="yearCountdown">
+          Aujourd'hui · Année 2027
+        </p>
+        <h1 lang="en">The year <em>in traces</em></h1>
+        <p class="lede">
+          Chaque point est une trace datée. On ne mesure pas un pourcentage de réussite : on voit l'effort s'accumuler, mois après mois.
+        </p>
+        {isDev && hasDraftExamples && (
+          <p class="mono" style="margin-top: 12px;">
+            <span class="tag ex">EXEMPLES FICTIFS</span>
+          </p>
+        )}
+      </div>
+
+      <div class="kpi">
+        <div class="k1">
+          <b>{entries.length}</b>
+          <span class="mono">traces</span>
+        </div>
+        <div>
+          <b>{activeMonths}</b>
+          <span class="mono">mois actifs</span>
+        </div>
+        <div>
+          <b>{intentions.length}</b>
+          <span class="mono">intentions</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- § 01 Le calendrier -->
+    <section class="sec" aria-labelledby="h-cal">
+      <header>
+        <p class="kick">§ 01</p>
+        <h2 id="h-cal">Le calendrier</h2>
+        <p class="mono">
+          Douze pages, une par mois. Le mois le plus chargé passe en noir. Touche un mois pour lire ses traces.
+        </p>
+      </header>
+      <div class="body">
+        <MonthTiles entries={entries} chapters={chapters} />
+      </div>
+    </section>
+
+    <!-- § 02 Mois par chapitre -->
+    <section class="sec" aria-labelledby="h-matrix">
+      <header>
+        <p class="kick">§ 02</p>
+        <h2 id="h-matrix">Mois par chapitre</h2>
+        <p class="mono">Une ligne par chapitre, une colonne par mois.</p>
+      </header>
+      <div class="body">
+        <YearMatrix entries={entries} chapters={chapters} />
+      </div>
+    </section>
+
+    <!-- § 03 Par chapitre -->
+    <section class="sec" aria-labelledby="h-bars">
+      <header>
+        <p class="kick">§ 03</p>
+        <h2 id="h-bars">Par chapitre</h2>
+        <p class="mono">Où l'année a mis son énergie.</p>
+      </header>
+      <div class="body">
+        <ChapterBars entries={entries} chapters={chapters} />
+      </div>
+    </section>
+
+    <!-- § 04 Derniers ajouts -->
+    <section class="sec" aria-labelledby="h-latest">
+      <header>
+        <p class="kick">§ 04</p>
+        <h2 id="h-latest">Derniers ajouts</h2>
+      </header>
+      <div class="body">
+        <LatestEntries entries={entries} chapters={chapters} />
+      </div>
+    </section>
+  </main>
+
+  <footer class="site mono">
+    <span>THE MAKING OF ME — 2027 · Personal archive</span>
+    <span>Not just dreaming. Becoming.</span>
+  </footer>
+
+  <EntryDialog entries={entries} intentions={intentions} />
+</BaseLayout>
+
+<script>
+  function updateYearDynamicState() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const curM = y === 2027 ? now.getMonth() : -1;
+    const countdownEl = document.getElementById('yearCountdown');
+
+    const MONTH_NAMES = [
+      'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+      'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+    ];
+
+    if (countdownEl) {
+      if (y < 2027) {
+        const target = new Date(2027, 0, 1);
+        const days = Math.ceil((target.getTime() - new Date(y, now.getMonth(), now.getDate()).getTime()) / 86400000);
+        countdownEl.textContent = `Aujourd'hui · l'année commence dans ${days} jour${days > 1 ? 's' : ''}`;
+      } else if (y === 2027) {
+        countdownEl.textContent = `Aujourd'hui · ${MONTH_NAMES[curM]} 2027`;
+      }
+    }
+
+    if (curM >= 0) {
+      // Highlight current month in tiles
+      const tile = document.querySelector(`[data-month-idx="${curM}"]`);
+      if (tile) {
+        const badge = tile.querySelector('.nowtab') as HTMLElement | null;
+        if (badge) badge.style.display = 'block';
+      }
+
+      // Highlight current month in matrix table
+      const matrixCol = document.querySelector(`[data-matrix-col="${curM}"]`);
+      matrixCol?.classList.add('now');
+      document.querySelectorAll(`[data-matrix-cell="${curM}"]`).forEach((cell) => {
+        cell.classList.add('now');
+      });
+    }
+  }
+
+  updateYearDynamicState();
+  document.addEventListener('astro:page-load', updateYearDynamicState);
+</script>

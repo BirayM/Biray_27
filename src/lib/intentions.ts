@@ -13,9 +13,10 @@ export const IntentionSchema = z.object({
     z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'L\'id doit être en kebab-case')
   ),
   chapter: ChapterEnum,
-  text: z.string().min(10, 'Le texte doit comporter au moins 10 caractères').max(160, 'Le texte ne doit pas dépasser 160 caractères'),
+  text: z.string().min(10, 'Le texte doit comporter au moins 10 caractères').max(200, 'Le texte ne doit pas dépasser 200 caractères'),
   horizon: z.string().optional().default(''),
-  order: z.number().int().default(1)
+  order: z.number().int().default(1),
+  draft: z.boolean().optional().default(false)
 });
 
 export type Intention = z.infer<typeof IntentionSchema>;
@@ -57,7 +58,6 @@ export const IntentionsListSchema = z.array(IntentionSchema).superRefine((intent
 });
 
 let cachedAllIntentions: Intention[] | null = null;
-let cachedProdIntentions: Intention[] | null = null;
 
 /**
  * Charge toutes les intentions (y compris les exemples dev si présents).
@@ -77,15 +77,6 @@ export function getAllIntentions(): Intention[] {
     }
   }
 
-  const samplePath = path.resolve(process.cwd(), 'src/data/intentions.sample.yml');
-  if (fs.existsSync(samplePath)) {
-    const sampleRaw = fs.readFileSync(samplePath, 'utf-8');
-    const sampleParsed = parse(sampleRaw);
-    if (Array.isArray(sampleParsed)) {
-      data = [...data, ...sampleParsed];
-    }
-  }
-
   const result = IntentionsListSchema.safeParse(data);
   if (!result.success) {
     const errorDetails = result.error.issues.map((e) => `[${e.path.join('.')}] ${e.message}`).join(', ');
@@ -98,31 +89,10 @@ export function getAllIntentions(): Intention[] {
 }
 
 /**
- * Charge les intentions de production uniquement (sans le fichier sample).
+ * Charge les intentions de production.
  */
 export function getProdIntentions(): Intention[] {
-  if (cachedProdIntentions) return cachedProdIntentions;
-
-  const filePath = path.resolve(process.cwd(), 'src/data/intentions.yml');
-  let data: unknown[] = [];
-
-  if (fs.existsSync(filePath)) {
-    const raw = fs.readFileSync(filePath, 'utf-8');
-    const parsed = parse(raw);
-    if (Array.isArray(parsed)) {
-      data = [...parsed];
-    }
-  }
-
-  const result = IntentionsListSchema.safeParse(data);
-  if (!result.success) {
-    const errorDetails = result.error.issues.map((e) => `[${e.path.join('.')}] ${e.message}`).join(', ');
-    throw new Error(`Validation échouée pour les intentions prod : ${errorDetails}`);
-  }
-
-  const sorted = result.data.slice().sort((a, b) => a.order - b.order);
-  cachedProdIntentions = sorted;
-  return sorted;
+  return getAllIntentions();
 }
 
 /**

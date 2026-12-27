@@ -139,6 +139,32 @@ content:
             - { value: olive, label: "Olive (nature/calme)" }
             - { value: ink, label: "Ink (sombre/technique)" }
             - { value: sand, label: "Sand (chaleureux)" }
+      - name: cardTone
+        label: Nuance de la carte sommaire
+        type: select
+        required: true
+        default: light
+        options:
+          values:
+            - { value: olive, label: "Olive" }
+            - { value: light, label: "Paper clair" }
+            - { value: ink, label: "Ink" }
+            - { value: rust, label: "Rust" }
+            - { value: sand, label: "Sand" }
+            - { value: deep, label: "Paper profond" }
+      - name: color
+        label: Couleur du chapitre (calendrier & matrice)
+        type: select
+        required: true
+        default: sand
+        options:
+          values:
+            - { value: olive, label: "Olive" }
+            - { value: ink, label: "Ink" }
+            - { value: sand, label: "Sand" }
+            - { value: rust, label: "Rust" }
+            - { value: ochre, label: "Ochre" }
+            - { value: sage, label: "Sage" }
       - name: opener
         label: Photo d'ouverture
         type: object
@@ -152,6 +178,9 @@ content:
               rename: safe
           - name: alt
             label: Description (accessibilité)
+            type: string
+          - name: hint
+            label: Indication pour le placeholder
             type: string
           - name: source
             label: Nature
@@ -200,6 +229,10 @@ content:
         type: number
         required: true
         default: 1
+      - name: draft
+        label: Brouillon (à valider)
+        type: boolean
+        default: false
 
   - name: cover
     label: Couverture

@@ -22,7 +22,7 @@ test('Lot 2 - 2. Échec du schéma si une réalisation est liée à une intentio
     chapter: 'inner-world', // Chapitre différent de l'intention builder-k8s-mastery
     kind: 'realisation',
     summary: 'Test d\'incohérence entre chapitre et intention',
-    intention: 'builder-k8s-mastery', // Appartient à the-builder
+    intention: 'the-builder-1', // Appartient à the-builder
     draft: true
   };
 

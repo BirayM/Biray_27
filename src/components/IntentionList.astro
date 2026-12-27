@@ -1,456 +1,78 @@
 ---
 import type { Intention } from '../lib/intentions';
-import PaperSheet from './PaperSheet.astro';
-import Tape from './Tape.astro';
+import type { Entry } from '../lib/entries';
+import { formatDate } from '../lib/entries';
 
 interface Props {
   intentions: Intention[];
-  entriesCountByIntention?: Record<string, { count: number; lastDate: Date | null }>;
+  entries?: Entry[];
   class?: string;
 }
 
 const {
   intentions = [],
-  entriesCountByIntention = {},
+  entries = [],
   class: className = ''
 } = Astro.props;
+
+const anyDraft = intentions.some((i) => i.draft);
+
+// Count traces per intention and find latest trace date
+function statsFor(intId: string) {
+  const matching = entries
+    .filter((e) => e.data.intention === intId)
+    .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+  return {
+    count: matching.length,
+    last: matching[0] || null
+  };
+}
 ---
 
-<section class={`intentions-section ${className}`} aria-labelledby="intentions-heading">
-  <header class="intentions-header">
-    <div class="intentions-eyebrow-row">
-      <span class="intentions-eyebrow">REGISTRE DES ENGAGEMENTS · 2027</span>
-      <span class="intentions-badge">
-        {intentions.length} {intentions.length > 1 ? 'OBJECTIFS' : 'OBJECTIF'}
-      </span>
-    </div>
-
-    <div class="intentions-title-row">
-      <h2 id="intentions-heading" class="intentions-title">Intentions</h2>
-    </div>
-
-    <p class="intentions-memo">
-      <span class="memo-quote">«</span> Ce que je vise en 2027. Pas encore ce que j'ai atteint. <span class="memo-quote">»</span>
-    </p>
+<section class={`sec ${className}`.trim()} aria-labelledby="h-int">
+  <header>
+    <p class="kick">§ 01</p>
+    <h2 id="h-int" lang="en">Intentions</h2>
+    <p class="mono">Ce que je vise en 2027. Pas encore ce que j'ai atteint.</p>
+    {anyDraft && (
+      <p class="mono" style="color:var(--rust)">Formulations en cours, à valider.</p>
+    )}
   </header>
 
-  {intentions.length === 0 ? (
-    <div class="empty-wrap">
-      <PaperSheet tone="light" torn={['bottom']} rotate={-0.4} class="intentions-empty-sheet">
-        <Tape placement="top" rotate={-1} />
-        <div class="empty-header">
-          <span class="empty-stamp">REGISTRE EN COURS D'ÉCRITURE</span>
-          <span class="empty-rule" aria-hidden="true"></span>
-          <span class="empty-code">ANNÉE 2027</span>
+  <div class="body">
+    {intentions.length === 0 ? (
+      <div class="empty">
+        <div class="sheet">
+          <div class="pp torn-tb">
+            <p class="hand">Intentions en cours d'écriture pour ce chapitre.</p>
+          </div>
         </div>
-        <div class="empty-body">
-          <p class="empty-text">
-            « Ce chapitre s'écrira au fil de l'année. Les engagements précis et jalons d'action sont en cours de formulation. »
-          </p>
-          <p class="empty-hand">
-            — Les notes d'atelier et traces viendront enrichir ce registre.
-          </p>
-        </div>
-      </PaperSheet>
-    </div>
-  ) : (
-    <ol class="intentions-list">
-      {intentions.map((item, idx) => {
-        const stats = entriesCountByIntention[item.id];
-        const count = stats?.count || 0;
-        const isOdd = idx % 2 === 1;
-
-        return (
-          <li class="intention-item" id={`intention-target-${item.id}`}>
-            <PaperSheet
-              tone="light"
-              torn={isOdd ? ['bottom', 'right'] : ['bottom']}
-              rotate={isOdd ? 0.4 : -0.3}
-              class="intention-card"
-            >
-              <div class="card-top">
-                <div class="intention-index-box">
-                  <span class="intention-prefix">§</span>
-                  <span class="intention-num">{String(idx + 1).padStart(2, '0')}</span>
-                </div>
-
-                {item.horizon && (
-                  <div class="intention-horizon">
-                    <span class="horizon-label">ÉCHÉANCE :</span>
-                    <span class="horizon-value">{item.horizon}</span>
-                  </div>
+      </div>
+    ) : (
+      <ol class="ints">
+        {intentions.map((x) => {
+          const stats = statsFor(x.id);
+          return (
+            <li id={`intention-target-${x.id}`}>
+              <span class="it">{x.text}</span>
+              <span class="tr mono">
+                {stats.count > 0 ? (
+                  <a href={`#intention-${x.id}`} data-int={x.id}>
+                    {stats.count} trace{stats.count > 1 ? 's' : ''}
+                  </a>
+                ) : (
+                  "aucune trace pour l'instant"
                 )}
-              </div>
-
-              <div class="card-body">
-                <p class="intention-text">{item.text}</p>
-              </div>
-
-              <div class="card-footer">
-                <a
-                  href={`#intention-${item.id}`}
-                  class={`intention-trace-link ${count > 0 ? 'has-trace' : 'is-empty'}`}
-                  aria-label={count > 0 ? `Voir les ${count} traces liées à cette intention` : 'Aucune trace répertoriée'}
-                >
-                  {count > 0 ? (
-                    <>
-                      <span class="trace-badge">{count}</span>
-                      <span class="trace-label">{count > 1 ? 'traces liées' : 'trace liée'}</span>
-                      <span class="trace-arrow" aria-hidden="true">&darr;</span>
-                    </>
-                  ) : (
-                    <>
-                      <span class="trace-idle-dot" aria-hidden="true"></span>
-                      <span class="trace-idle-label">en attente de trace</span>
-                    </>
-                  )}
-                </a>
-              </div>
-            </PaperSheet>
-          </li>
-        );
-      })}
-    </ol>
-  )}
+              </span>
+              <span class="meta mono">
+                {x.horizon && <span>Horizon : {x.horizon}</span>}
+                {stats.last && <span>dernière le {formatDate(stats.last.data.date)}</span>}
+                {x.draft && <span class="tag draft">BROUILLON</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    )}
+  </div>
 </section>
-
-<style>
-  .intentions-section {
-    width: 100%;
-    margin-bottom: var(--space-8);
-  }
-
-  .intentions-header {
-    margin-bottom: var(--space-5);
-    border-bottom: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    padding-bottom: var(--space-3);
-  }
-
-  .intentions-eyebrow-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-1);
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .intentions-eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    letter-spacing: 0.14em;
-    font-weight: 500;
-    color: var(--sand);
-  }
-
-  .intentions-badge {
-    font-family: var(--font-mono);
-    font-size: calc(var(--step--1) * 0.9);
-    letter-spacing: 0.1em;
-    font-weight: 600;
-    color: var(--ink);
-    background-color: var(--paper-deep);
-    border: 1px solid color-mix(in srgb, var(--sand) 60%, transparent);
-    padding: 2px 8px;
-    border-radius: var(--radius);
-  }
-
-  .intentions-title-row {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
-  }
-
-  .intentions-title {
-    font-family: var(--font-editorial);
-    font-size: var(--step-2);
-    font-style: italic;
-    font-weight: 600;
-    margin: 0;
-    color: var(--ink);
-    letter-spacing: 0.02em;
-    line-height: 1.1;
-  }
-
-  .intentions-memo {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    margin: 0;
-    letter-spacing: 0.02em;
-  }
-
-  .memo-quote {
-    color: var(--rust);
-    font-family: var(--font-editorial);
-    font-size: 1.2em;
-    font-weight: 600;
-  }
-
-  /* Empty state */
-  .empty-wrap {
-    position: relative;
-    max-width: 680px;
-  }
-
-  .intentions-empty-sheet {
-    padding: var(--space-6) var(--space-6);
-    border: 1px dashed color-mix(in srgb, var(--sand) 80%, transparent);
-    position: relative;
-  }
-
-  .empty-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-4);
-  }
-
-  .empty-stamp {
-    font-family: var(--font-mono);
-    font-size: calc(var(--step--1) * 0.9);
-    letter-spacing: 0.12em;
-    font-weight: 600;
-    color: var(--rust);
-    background-color: color-mix(in srgb, var(--rust) 12%, transparent);
-    padding: 2px 8px;
-    border: 1px solid color-mix(in srgb, var(--rust) 30%, transparent);
-  }
-
-  .empty-rule {
-    flex: 1;
-    height: 1px;
-    background-color: var(--sand);
-    opacity: 0.5;
-  }
-
-  .empty-code {
-    font-family: var(--font-mono);
-    font-size: calc(var(--step--1) * 0.85);
-    color: var(--ink-soft);
-    letter-spacing: 0.1em;
-  }
-
-  .empty-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .empty-text {
-    font-family: var(--font-editorial);
-    font-style: italic;
-    font-size: var(--step-0);
-    line-height: 1.4;
-    color: var(--ink);
-    margin: 0;
-  }
-
-  .empty-hand {
-    font-family: var(--font-hand);
-    font-size: var(--step-1);
-    color: var(--ink-soft);
-    margin: 0;
-  }
-
-  /* List & Cards */
-  .intentions-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .intention-item {
-    margin: 0;
-    padding: 0;
-  }
-
-  .intention-card {
-    padding: var(--space-5) var(--space-6);
-    border: 1px solid color-mix(in srgb, var(--sand) 55%, transparent);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
-  }
-
-  .intention-card:hover {
-    border-color: var(--sand);
-    transform: translateY(-2px);
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    border-bottom: 1px solid color-mix(in srgb, var(--sand) 30%, transparent);
-    padding-bottom: var(--space-2);
-  }
-
-  .intention-index-box {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
-    font-family: var(--font-mono);
-    font-weight: 600;
-  }
-
-  .intention-prefix {
-    color: var(--rust);
-    font-size: var(--step-0);
-  }
-
-  .intention-num {
-    font-size: var(--step--1);
-    letter-spacing: 0.1em;
-    color: var(--ink);
-  }
-
-  .intention-horizon {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: calc(var(--step--1) * 0.9);
-    background-color: color-mix(in srgb, var(--sand) 25%, var(--paper-light));
-    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    padding: 2px 8px;
-    border-radius: var(--radius);
-  }
-
-  .horizon-label {
-    letter-spacing: 0.1em;
-    color: var(--ink-soft);
-    font-weight: 500;
-  }
-
-  .horizon-value {
-    color: var(--olive);
-    font-weight: 600;
-  }
-
-  .card-body {
-    padding: var(--space-1) 0;
-  }
-
-  .intention-text {
-    font-family: var(--font-display);
-    font-size: var(--step-0);
-    font-weight: 450;
-    line-height: 1.45;
-    margin: 0;
-    color: var(--ink);
-    letter-spacing: 0.01em;
-  }
-
-  .card-footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    padding-top: var(--space-1);
-  }
-
-  /* Editorial cartouche button for traces */
-  .intention-trace-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 32px;
-    padding: 4px var(--space-3);
-    border-radius: var(--radius);
-    text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    transition: all var(--dur-fast) var(--ease);
-  }
-
-  .intention-trace-link.has-trace {
-    background-color: var(--paper-light);
-    border: 1px solid var(--ink);
-    box-shadow: 1.5px 1.5px 0 var(--ink);
-    color: var(--ink);
-  }
-
-  .intention-trace-link.has-trace:hover {
-    background-color: var(--ink);
-    color: var(--sand);
-    box-shadow: 2px 2px 0 var(--rust);
-    transform: translate(-1px, -1px);
-  }
-
-  .intention-trace-link.has-trace:hover .trace-badge {
-    background-color: var(--rust);
-    color: var(--paper-light);
-  }
-
-  .trace-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    background-color: var(--ink);
-    color: var(--paper-light);
-    border-radius: var(--radius);
-    font-size: calc(var(--step--1) * 0.85);
-    font-weight: 700;
-    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-  }
-
-  .trace-label {
-    letter-spacing: 0.04em;
-    font-weight: 500;
-  }
-
-  .trace-arrow {
-    font-size: 1.1em;
-    transition: transform var(--dur-fast) var(--ease);
-  }
-
-  .intention-trace-link.has-trace:hover .trace-arrow {
-    transform: translateY(2px);
-  }
-
-  .intention-trace-link.is-empty {
-    border: 1px dashed color-mix(in srgb, var(--sand) 60%, transparent);
-    color: var(--ink-soft);
-    cursor: default;
-    background-color: transparent;
-  }
-
-  .trace-idle-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--sand);
-  }
-
-  .trace-idle-label {
-    letter-spacing: 0.04em;
-    font-style: italic;
-    opacity: 0.8;
-  }
-
-  @media (max-width: 640px) {
-    .intention-card {
-      padding: var(--space-4) var(--space-4);
-    }
-
-    .card-top {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-2);
-    }
-
-    .card-footer {
-      justify-content: flex-start;
-    }
-  }
-</style>
