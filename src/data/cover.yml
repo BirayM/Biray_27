@@ -1,14 +1,20 @@
+annotation: a work in progress
 photos:
   - role: main
-    src: /src/assets/photos/personal/biray-02.jpg
-    alt: "Portrait en buste de Biray en chemise blanche et cravate sombre, regard déterminé"
+    src: /src/assets/photos/personal/biray-01.jpg
+    alt: >-
+      Portrait en buste de Biray en chemise blanche et cravate sombre, regard
+      déterminé
     source: personnelle
   - role: secondary-1
-    src: /src/assets/photos/personal/biray-13.jpg
-    alt: "Façade de cinéma urbain éclairée de néons la nuit avec reflets mouillés sur le sol"
+    src: /src/assets/photos/personal/biray-22.jpg
+    alt: >-
+      Façade de cinéma urbain éclairée de néons la nuit avec reflets mouillés
+      sur le sol
     source: personnelle
   - role: secondary-2
-    src: /src/assets/photos/personal/biray-09.jpg
-    alt: "Portrait de Biray portant des lunettes rectangulaires et une chemise claire"
+    src: /src/assets/photos/personal/biray-02.jpg
+    alt: >-
+      Portrait de Biray portant des lunettes rectangulaires et une chemise
+      claire
     source: personnelle
-annotation: "a work in progress"
