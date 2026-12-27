@@ -1,11 +1,12 @@
 ---
 interface Props {
-  tone?: 'rust' | 'ink';
+  tone?: 'rust' | 'ink' | 'sand';
   class?: string;
 }
 
 const { tone = 'rust', class: className = '' } = Astro.props;
-const strokeColor = tone === 'rust' ? 'var(--rust)' : 'var(--ink)';
+const strokeColor =
+  tone === 'rust' ? 'var(--rust)' : tone === 'sand' ? 'var(--sand)' : 'var(--ink)';
 ---
 
 <svg

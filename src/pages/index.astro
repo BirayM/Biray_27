@@ -31,10 +31,10 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
 
       <!-- Grille éditoriale principale -->
       <main id="main-content" class="cover-grid">
-        <!-- Ligne haute / gauche : Bloc Titre Manifeste (col 1-6) -->
+        <!-- Ligne haute / gauche : Bloc Titre Manifeste (col 1-6) sur feuille Olive -->
         <div class="block-title-area">
           <PaperSheet
-            tone="light"
+            tone="olive"
             torn={['bottom', 'right']}
             rotate={-1}
             class="title-sheet anim-sheet"
@@ -45,7 +45,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
                 The year I become who I said I would be.
               </span>
             </h1>
-            <BrushUnderline tone="rust" class="title-brush" />
+            <BrushUnderline tone="sand" class="title-brush" />
           </PaperSheet>
 
           <!-- A5 / C10 : Begin reading sous la phrase -->
@@ -59,12 +59,12 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
 
         <!-- Ligne haute / droite : Collage photographique compact (col 7-12) -->
         <div class="block-collage-area">
-          <!-- A4 : Feuille Olive déchirée dépassant derrière le collage (≈ 10%) -->
+          <!-- Feuille de contraste Sand déchirée dépassant derrière le collage -->
           <PaperSheet
-            tone="olive"
+            tone="sand"
             torn={['top', 'right']}
             rotate={-1.5}
-            class="collage-backdrop-olive"
+            class="collage-backdrop-sand"
           />
 
           <div class="collage-group">
@@ -242,7 +242,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
     line-height: 0.9;
-    color: var(--ink);
+    color: var(--paper-light);
     user-select: none;
   }
 
@@ -252,7 +252,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     font-style: italic;
     font-weight: 500;
     line-height: 1.08;
-    color: var(--ink);
+    color: var(--paper);
   }
 
   .title-brush {
@@ -312,8 +312,8 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     z-index: 3;
   }
 
-  /* A4 : Bande Olive déchirée affirmée (≈ 10%) */
-  .collage-backdrop-olive {
+  /* Feuille Sand déchirée sous le collage */
+  .collage-backdrop-sand {
     position: absolute;
     top: -24px;
     right: -2%;
@@ -522,7 +522,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
       min-height: 380px;
     }
 
-    .collage-backdrop-olive {
+    .collage-backdrop-sand {
       width: 80%;
       height: 320px;
     }
@@ -598,7 +598,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
       padding: var(--space-2) 0 var(--space-4);
     }
 
-    .collage-backdrop-olive {
+    .collage-backdrop-sand {
       display: none;
     }
 
