@@ -1,0 +1,198 @@
+---
+import { Image } from 'astro:assets';
+import { resolvePhoto, hasPhoto } from '../lib/photos';
+import Tape from './Tape.astro';
+
+interface Props {
+  photo?: {
+    src?: string;
+    alt?: string;
+    caption?: string;
+    source?: 'personnelle' | 'editoriale' | 'placeholder';
+  };
+  ratio?: '4/5' | '3/2' | '1/1' | '2/3';
+  rotate?: number;
+  tape?: boolean;
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  photo,
+  ratio = '4/5',
+  rotate = 0,
+  tape = false,
+  priority = false,
+  class: className = ''
+} = Astro.props;
+
+const hasValidSrc = photo?.src && photo.src.trim().length > 0 && hasPhoto(photo.src);
+const resolvedImage = hasValidSrc && photo?.src ? resolvePhoto(photo.src, 'PhotoFrame') : null;
+
+// Dimensions de base selon le ratio
+let baseWidth = 480;
+let baseHeight = 600;
+if (ratio === '3/2') {
+  baseWidth = 600;
+  baseHeight = 400;
+} else if (ratio === '1/1') {
+  baseWidth = 500;
+  baseHeight = 500;
+} else if (ratio === '2/3') {
+  baseWidth = 400;
+  baseHeight = 600;
+}
+---
+
+<figure
+  class={`photo-frame ratio-${ratio.replace('/', '-')} ${className}`}
+  style={`--frame-rot: ${rotate}deg; --aspect-ratio: ${ratio};`}
+>
+  {tape && <Tape placement="top" />}
+
+  <div class="frame-inner">
+    {resolvedImage ? (
+      <div class="image-wrapper">
+        <Image
+          src={resolvedImage}
+          alt={photo?.alt || ''}
+          width={baseWidth}
+          height={baseHeight}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          format="webp"
+        />
+        {photo?.source === 'editoriale' && (
+          <span class="editorial-badge">Image éditoriale</span>
+        )}
+      </div>
+    ) : (
+      <div class="placeholder-box" role="presentation">
+        <div class="placeholder-content">
+          <span class="placeholder-label">PLACEHOLDER</span>
+          <span class="placeholder-sub">photo à venir</span>
+        </div>
+      </div>
+    )}
+
+    {photo?.caption && (
+      <figcaption class="photo-caption">
+        {photo.caption}
+      </figcaption>
+    )}
+  </div>
+</figure>
+
+<style>
+  .photo-frame {
+    margin: 0;
+    position: relative;
+    padding: 10px;
+    background-color: var(--paper-light);
+    box-shadow: var(--shadow-photo);
+    border-radius: var(--radius);
+    transform: rotate(var(--frame-rot));
+    transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .frame-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .image-wrapper {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--aspect-ratio);
+    background-color: var(--paper-deep);
+  }
+
+  .image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Placeholder sans photo : aplat paper-deep avec hachures fines */
+  .placeholder-box {
+    aspect-ratio: var(--aspect-ratio);
+    background-color: var(--paper-deep);
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 8px,
+      color-mix(in srgb, var(--sand) 50%, transparent) 8px,
+      color-mix(in srgb, var(--sand) 50%, transparent) 9px
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--sand);
+    padding: var(--space-4);
+    min-width: 160px;
+  }
+
+  .placeholder-content {
+    background-color: var(--paper-light);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--sand);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    box-shadow: 0 1px 3px rgb(25 25 22 / 0.08);
+  }
+
+  .placeholder-label {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+  }
+
+  .placeholder-sub {
+    font-family: var(--font-mono);
+    font-size: calc(var(--step--1) * 0.9);
+    color: var(--ink-soft);
+  }
+
+  .editorial-badge {
+    position: absolute;
+    bottom: var(--space-2);
+    right: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    background-color: var(--paper-light);
+    color: var(--ink);
+    padding: 2px 6px;
+    letter-spacing: 0.05em;
+    opacity: 0.9;
+  }
+
+  .photo-caption {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    line-height: 1.35;
+    padding: var(--space-1) var(--space-1) 0;
+  }
+
+  /* Survol : se redresse vers 0° et monte de 2px */
+  @media (hover: hover) and (pointer: fine) {
+    .photo-frame:hover {
+      transform: rotate(0deg) translateY(-2px);
+      box-shadow: 0 4px 6px rgb(25 25 22 / 0.15), 0 18px 32px -12px rgb(25 25 22 / 0.5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-frame:hover {
+      transform: rotate(var(--frame-rot)) !important;
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import type { Chapter } from '../lib/chapters';
+
+interface Props {
+  chapters: Chapter[];
+  class?: string;
+  id?: string;
+}
+
+const { chapters, class: className = '', id = 'chapter-index' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<nav id={id} class={`chapter-index ${className}`} aria-label="Chapitres">
+  <h2 class="index-title">The Pillars</h2>
+  <ol class="index-list">
+    {chapters.map((ch) => (
+      <li class="index-item">
+        <a href={`${base}/chapters/${ch.slug}/`} class="index-link">
+          <span class="ch-title">{ch.title}</span>
+          {ch.subtitle && (
+            <>
+              <span class="ch-dash" aria-hidden="true">—</span>
+              <span class="ch-subtitle">{ch.subtitle}</span>
+            </>
+          )}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .chapter-index {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .index-title {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 600;
+    font-size: var(--step-2);
+    color: var(--ink);
+    margin: 0 0 var(--space-4) 0;
+    letter-spacing: 0.02em;
+  }
+
+  .index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .index-item {
+    margin: 0;
+    padding: 0;
+  }
+
+  .index-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: var(--step-0);
+    flex-wrap: wrap;
+    position: relative;
+    padding: var(--space-1) 0;
+  }
+
+  .ch-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    position: relative;
+  }
+
+  .ch-title::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--rust);
+    transition: width var(--dur-fast) var(--ease);
+  }
+
+  .index-link:hover .ch-title::after,
+  .index-link:focus-visible .ch-title::after {
+    width: 100%;
+  }
+
+  .ch-dash {
+    color: var(--ink-soft);
+    opacity: 0.7;
+  }
+
+  .ch-subtitle {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+  }
+</style>

@@ -1,0 +1,14 @@
+photos:
+  - role: main
+    src: ""
+    alt: ""
+    source: placeholder
+  - role: secondary-1
+    src: ""
+    alt: ""
+    source: placeholder
+  - role: secondary-2
+    src: ""
+    alt: ""
+    source: placeholder
+annotation: "a work in progress"

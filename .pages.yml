@@ -115,3 +115,46 @@ content:
       - { name: subtitle, label: Sous-titre, type: string }
       - { name: theme, label: Thème, type: text }
       - { name: intentions, label: Intentions 2027, type: string, list: true }
+
+  - name: cover
+    label: Couverture
+    type: file
+    path: src/data/cover.yml
+    fields:
+      - name: annotation
+        label: Annotation manuscrite
+        type: string
+        default: "a work in progress"
+      - name: photos
+        label: Photos de couverture
+        type: object
+        list: { min: 3, max: 3 }
+        fields:
+          - name: role
+            label: Rôle
+            type: select
+            required: true
+            options:
+              values:
+                - { value: main, label: "Principale (portrait 4/5)" }
+                - { value: secondary-1, label: "Secondaire 1 (3/2)" }
+                - { value: secondary-2, label: "Secondaire 2 (1/1)" }
+          - name: src
+            label: Image
+            type: image
+            options:
+              media: photos
+              maxsize: 8MB
+              rename: safe
+          - name: alt
+            label: Description (accessibilité)
+            type: string
+          - name: source
+            label: Nature
+            type: select
+            default: placeholder
+            options:
+              values:
+                - { value: personnelle, label: "Photo personnelle" }
+                - { value: editoriale, label: "Image éditoriale" }
+                - { value: placeholder, label: "Placeholder" }

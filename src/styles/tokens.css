@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+
+  /* Palette officielle */
+  --paper: #E9E2D5;
+  --ink: #191916;
+  --olive: #68715A;
+  --rust: #A64D35;
+  --sand: #D2B98C;
+
+  /* Dérivées (couches de papier) */
+  --paper-light: color-mix(in srgb, var(--paper) 70%, white);
+  --paper-deep: color-mix(in srgb, var(--paper) 88%, var(--sand));
+  --ink-soft: color-mix(in srgb, var(--ink) 72%, var(--paper));
+  --tape: color-mix(in srgb, var(--sand) 78%, transparent);
+
+  /* Typographies */
+  --font-editorial: "Cormorant Garamond", "Times New Roman", serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+
+  /* Échelle typographique fluide */
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);   /* mono, métadonnées */
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);    /* corps */
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.6rem, 1.35rem + 1.1vw, 2.25rem);
+  --step-3: clamp(2.2rem, 1.6rem + 2.6vw, 4rem);         /* phrase de couverture */
+  --step-4: clamp(5.5rem, 2rem + 12vw, 13rem);           /* « 2027 — » */
+
+  /* Espacements */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  /* Profondeur */
+  --shadow-sheet: 0 1px 1px rgb(25 25 22 / 0.08), 0 8px 18px -10px rgb(25 25 22 / 0.35);
+  --shadow-photo: 0 2px 3px rgb(25 25 22 / 0.12), 0 14px 28px -14px rgb(25 25 22 / 0.45);
+  --radius: 1px;
+
+  /* Mouvement */
+  --dur-fast: 150ms;
+  --dur-enter: 320ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --content-max: 1440px;
+}

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getChapters, type Chapter } from '../../lib/chapters';
 import { getEntriesByChapter, formatDate, formatISODate } from '../../lib/entries';
 import { resolvePhoto } from '../../lib/photos';
@@ -30,206 +31,25 @@ const renderedEntries = await Promise.all(
 );
 ---
 
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{chapter.title} — THE MAKING OF ME — 2027 (Contrôle)</title>
-    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
-    <style>
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        line-height: 1.5;
-        color: #222;
-        background: #fafafa;
-        overflow-x: hidden;
-      }
-      .banner {
-        background: #333;
-        color: #fff;
-        padding: 8px 16px;
-        font-size: 13px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 24px 16px;
-      }
-      .nav-back {
-        margin-bottom: 20px;
-      }
-      .chapter-header {
-        border-bottom: 2px solid #ddd;
-        padding-bottom: 16px;
-        margin-bottom: 24px;
-      }
-      .chapter-num {
-        font-size: 14px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: #666;
-        font-weight: bold;
-      }
-      h1 {
-        margin: 4px 0 8px 0;
-        font-size: 28px;
-      }
-      .chapter-subtitle {
-        font-size: 18px;
-        color: #555;
-        margin: 0 0 12px 0;
-      }
-      .chapter-theme {
-        background: #fff;
-        padding: 12px 16px;
-        border-left: 4px solid #666;
-        margin: 16px 0;
-        font-style: italic;
-      }
-      .intentions-box {
-        background: #fff;
-        border: 1px solid #ddd;
-        padding: 16px;
-        border-radius: 4px;
-        margin: 16px 0 32px 0;
-      }
-      .intentions-box h3 {
-        margin-top: 0;
-        font-size: 16px;
-      }
-      .intentions-list {
-        margin: 0;
-        padding-left: 20px;
-      }
-      .intentions-empty {
-        color: #777;
-        font-style: italic;
-      }
-      .entries-section h2 {
-        font-size: 22px;
-        margin-bottom: 16px;
-      }
-      .entry-article {
-        background: #fff;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        padding: 20px;
-        margin-bottom: 24px;
-      }
-      .entry-meta {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 13px;
-        color: #666;
-        margin-bottom: 8px;
-        flex-wrap: wrap;
-      }
-      .badge-kind {
-        background: #e2e8f0;
-        color: #1e293b;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 12px;
-        text-transform: capitalize;
-      }
-      .badge-draft {
-        background: #fee2e2;
-        color: #991b1b;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 12px;
-        font-weight: bold;
-      }
-      .entry-title {
-        font-size: 22px;
-        margin: 0 0 12px 0;
-      }
-      .entry-summary {
-        font-size: 15px;
-        color: #333;
-        margin-bottom: 16px;
-      }
-      .entry-body {
-        margin: 16px 0;
-        padding: 12px 16px;
-        background: #f8fafc;
-        border-radius: 4px;
-        border: 1px solid #e2e8f0;
-      }
-      .photos-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 16px;
-        margin: 16px 0;
-      }
-      .photo-figure {
-        margin: 0;
-        border: 1px solid #e5e7eb;
-        background: #fff;
-        border-radius: 4px;
-        overflow: hidden;
-      }
-      .photo-figure img {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
-      .photo-caption {
-        padding: 8px 12px;
-        font-size: 12px;
-        color: #555;
-      }
-      .photo-source {
-        display: inline-block;
-        font-size: 10px;
-        text-transform: uppercase;
-        background: #f1f5f9;
-        padding: 2px 4px;
-        border-radius: 2px;
-        margin-top: 4px;
-        color: #475569;
-      }
-      .entry-link {
-        margin-top: 12px;
-        font-size: 13px;
-        word-break: break-all;
-      }
-      .no-entries {
-        padding: 32px;
-        text-align: center;
-        background: #fff;
-        border: 1px dashed #ccc;
-        color: #666;
-      }
-    </style>
-  </head>
-  <body>
+<BaseLayout
+  title={`${chapter.title} — THE MAKING OF ME — 2027`}
+  description={chapter.theme || `${chapter.title} — ${chapter.subtitle}`}
+>
+  <div class="chapter-page">
     <header class="banner">
-      <span>Pages de contrôle — lot 0</span>
-      <span>Chapitre {chapter.order} / 6</span>
+      <span>THE MAKING OF ME — 2027</span>
+      <span>Chapitre 0{chapter.order} / 06</span>
     </header>
 
-    <main class="container">
+    <main id="main-content" class="container">
       <nav class="nav-back">
-        <a href={`${base}/`}>&larr; Retour à l'index</a>
+        <a href={`${base}/`} class="back-link">&larr; Retour à la couverture</a>
       </nav>
 
       <header class="chapter-header">
         <div class="chapter-num">Chapitre 0{chapter.order}</div>
-        <h1>{chapter.title}</h1>
-        {chapter.subtitle && <div class="chapter-subtitle">{chapter.subtitle}</div>}
+        <h1 class="chapter-title">{chapter.title}</h1>
+        {chapter.subtitle && <p class="chapter-subtitle">{chapter.subtitle}</p>}
         {chapter.theme && <div class="chapter-theme">{chapter.theme}</div>}
       </header>
 
@@ -242,7 +62,7 @@ const renderedEntries = await Promise.all(
             ))}
           </ul>
         ) : (
-          <div class="intentions-empty">Intentions à rédiger (Lot 2)</div>
+          <p class="intentions-empty">Intentions à rédiger (Lot 2)</p>
         )}
       </section>
 
@@ -307,5 +127,224 @@ const renderedEntries = await Promise.all(
         )}
       </section>
     </main>
-  </body>
-</html>
+  </div>
+</BaseLayout>
+
+<style>
+  .chapter-page {
+    min-height: 100svh;
+    padding-bottom: var(--space-8);
+  }
+
+  .banner {
+    background-color: var(--ink);
+    color: var(--paper);
+    padding: var(--space-2) var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .nav-back {
+    margin-bottom: var(--space-5);
+  }
+
+  .back-link {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--rust);
+    text-decoration: underline;
+  }
+
+  .chapter-header {
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    padding-bottom: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+
+  .chapter-num {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .chapter-title {
+    margin: var(--space-1) 0 var(--space-2) 0;
+    font-family: var(--font-editorial);
+    font-size: var(--step-3);
+    font-weight: 500;
+  }
+
+  .chapter-subtitle {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    margin: 0 0 var(--space-3) 0;
+  }
+
+  .chapter-theme {
+    background-color: var(--paper-light);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--olive);
+    margin: var(--space-4) 0 0;
+    font-style: italic;
+    font-size: var(--step-0);
+  }
+
+  .intentions-box {
+    background-color: var(--paper-light);
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    margin: var(--space-5) 0 var(--space-7) 0;
+  }
+
+  .intentions-box h3 {
+    margin-top: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+
+  .intentions-list {
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  .intentions-empty {
+    color: var(--ink-soft);
+    font-style: italic;
+    margin: 0;
+  }
+
+  .entries-section h2 {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .entry-article {
+    background-color: var(--paper-light);
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    box-shadow: var(--shadow-sheet);
+    border-radius: var(--radius);
+    padding: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+
+  .entry-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    margin-bottom: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .badge-kind {
+    background-color: var(--paper-deep);
+    color: var(--ink);
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    text-transform: capitalize;
+  }
+
+  .badge-draft {
+    background-color: color-mix(in srgb, var(--rust) 18%, transparent);
+    color: var(--rust);
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    font-weight: 500;
+  }
+
+  .entry-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    margin: 0 0 var(--space-2) 0;
+  }
+
+  .entry-summary {
+    font-size: var(--step-0);
+    color: var(--ink);
+    margin-bottom: var(--space-4);
+  }
+
+  .entry-body {
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--paper-deep);
+    border-radius: var(--radius);
+  }
+
+  .photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-4) 0;
+  }
+
+  .photo-figure {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    background-color: var(--paper-light);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .photo-figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .photo-caption {
+    padding: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .photo-source {
+    display: inline-block;
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    background-color: var(--paper-deep);
+    padding: 2px 4px;
+    margin-top: var(--space-1);
+    color: var(--ink);
+  }
+
+  .entry-link {
+    margin-top: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    word-break: break-all;
+  }
+
+  .no-entries {
+    padding: var(--space-6);
+    text-align: center;
+    background-color: var(--paper-light);
+    border: 1px dashed var(--sand);
+    color: var(--ink-soft);
+  }
+</style>

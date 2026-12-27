@@ -1,0 +1,71 @@
+---
+interface Props {
+  placement?: 'top' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  rotate?: number;
+  class?: string;
+}
+
+const { placement = 'top', rotate, class: className = '' } = Astro.props;
+
+// Rotation par défaut selon le placement
+let defaultRotate = 0;
+if (placement === 'top-left') defaultRotate = -4;
+else if (placement === 'top-right') defaultRotate = 3;
+else if (placement === 'bottom-left') defaultRotate = 2;
+else if (placement === 'bottom-right') defaultRotate = -3;
+else if (placement === 'top') defaultRotate = -1.5;
+
+const rot = rotate !== undefined ? rotate : defaultRotate;
+---
+
+<div
+  class={`tape tape-${placement} ${className}`}
+  style={`--tape-rot: ${rot}deg;`}
+  aria-hidden="true"
+>
+</div>
+
+<style>
+  .tape {
+    position: absolute;
+    width: 80px;
+    height: 24px;
+    background-color: var(--tape);
+    backdrop-filter: blur(1px);
+    z-index: 5;
+    pointer-events: none;
+    box-shadow: 0 1px 2px rgb(25 25 22 / 0.15);
+    transform: rotate(var(--tape-rot));
+    clip-path: polygon(
+      0% 4px, 2px 0%, 4px 4px, 6px 0%, 8px 4px, 10px 0%, 100% 0%,
+      100% calc(100% - 4px), calc(100% - 2px) 100%, calc(100% - 4px) calc(100% - 4px),
+      calc(100% - 6px) 100%, calc(100% - 8px) calc(100% - 4px), 0% 100%
+    );
+  }
+
+  .tape-top {
+    top: -12px;
+    left: 50%;
+    margin-left: -40px;
+  }
+
+  .tape-top-left {
+    top: -10px;
+    left: -12px;
+  }
+
+  .tape-top-right {
+    top: -10px;
+    right: -12px;
+  }
+
+  .tape-bottom-left {
+    bottom: -10px;
+    left: -12px;
+  }
+
+  .tape-bottom-right {
+    bottom: -10px;
+    right: -12px;
+  }
+</style>

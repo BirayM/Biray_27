@@ -1,267 +1,580 @@
 ---
-import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Masthead from '../components/Masthead.astro';
+import PaperSheet from '../components/PaperSheet.astro';
+import PhotoFrame from '../components/PhotoFrame.astro';
+import Annotation from '../components/Annotation.astro';
+import BrushUnderline from '../components/BrushUnderline.astro';
+import ChapterIndex from '../components/ChapterIndex.astro';
+import IssueBadge from '../components/IssueBadge.astro';
 import { getChapters } from '../lib/chapters';
-import { getVisibleEntries, countEntriesByChapter, formatDate, formatISODate } from '../lib/entries';
-import { resolvePhoto } from '../lib/photos';
+import { getCover } from '../lib/cover';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const chapters = getChapters();
-const entries = await getVisibleEntries();
-const counts = countEntriesByChapter(entries);
-const isDev = import.meta.env.DEV;
+const cover = getCover();
+
+const mainPhoto = cover.photos.find((p) => p.role === 'main');
+const sec1Photo = cover.photos.find((p) => p.role === 'secondary-1');
+const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
 ---
 
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>THE MAKING OF ME — 2027 (Contrôle Lot 0)</title>
-    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
-    <style>
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        line-height: 1.5;
-        color: #222;
-        background: #fafafa;
-        overflow-x: hidden;
-      }
-      .banner {
-        background: #333;
-        color: #fff;
-        padding: 8px 16px;
-        font-size: 13px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .badge-dev {
-        background: #d97706;
-        color: #fff;
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: bold;
-      }
-      .badge-prod {
-        background: #059669;
-        color: #fff;
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: bold;
-      }
-      .container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 24px 16px;
-      }
-      h1, h2, h3 {
-        color: #111;
-        margin-top: 0;
-      }
-      .chapters-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 16px;
-        margin-bottom: 40px;
-      }
-      .chapter-card {
-        border: 1px solid #ccc;
-        background: #fff;
-        padding: 16px;
-        border-radius: 4px;
-      }
-      .chapter-card h3 {
-        margin: 0 0 6px 0;
-        font-size: 18px;
-      }
-      .chapter-card p {
-        margin: 0 0 10px 0;
-        color: #555;
-        font-size: 14px;
-      }
-      .chapter-card .meta {
-        font-size: 13px;
-        font-weight: bold;
-        color: #333;
-      }
-      .entries-list {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-      .entry-card {
-        border: 1px solid #ddd;
-        background: #fff;
-        padding: 16px;
-        border-radius: 4px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-      @media (min-width: 600px) {
-        .entry-card.has-photo {
-          flex-direction: row;
-        }
-        .entry-thumb {
-          width: 180px;
-          flex-shrink: 0;
-        }
-      }
-      .entry-thumb img {
-        width: 100%;
-        height: auto;
-        max-height: 180px;
-        object-fit: cover;
-        border-radius: 4px;
-        display: block;
-      }
-      .entry-content {
-        flex: 1;
-      }
-      .entry-header {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 6px;
-      }
-      .entry-date {
-        font-size: 13px;
-        color: #666;
-        font-weight: 500;
-      }
-      .entry-chapter {
-        font-size: 12px;
-        background: #eee;
-        padding: 2px 6px;
-        border-radius: 3px;
-      }
-      .entry-draft {
-        font-size: 11px;
-        background: #fee2e2;
-        color: #991b1b;
-        padding: 2px 6px;
-        border-radius: 3px;
-        font-weight: bold;
-      }
-      .entry-title {
-        font-size: 18px;
-        margin: 0 0 8px 0;
-      }
-      .entry-summary {
-        margin: 0 0 8px 0;
-        color: #333;
-        font-size: 14px;
-      }
-      .entry-link {
-        font-size: 13px;
-        word-break: break-all;
-      }
-      .empty-state {
-        padding: 24px;
-        text-align: center;
-        background: #fff;
-        border: 1px dashed #ccc;
-        color: #666;
-      }
-    </style>
-  </head>
-  <body>
-    <header class="banner">
-      <span>Pages de contrôle — lot 0</span>
-      <span>
-        Mode : {isDev ? <span class="badge-dev">DEVELOPPEMENT</span> : <span class="badge-prod">PRODUCTION</span>}
-      </span>
-    </header>
+<BaseLayout
+  title="THE MAKING OF ME — 2027"
+  description="2027 — The year I become who I said I would be. Not just dreaming. Becoming."
+>
+  <div class="cover-wrapper">
+    <div class="cover-container">
+      <!-- 1. Masthead -->
+      <Masthead class="cover-masthead" />
 
-    <main class="container">
-      <section>
-        <h1>THE MAKING OF ME — 2027</h1>
-        <p><em>Journal personnel éditorial et flux de réalisations.</em></p>
-      </section>
+      <!-- Grille éditoriale principale -->
+      <main id="main-content" class="cover-grid">
+        <!-- 2 & 3. Bloc Titre Manifeste -->
+        <div class="block-title-area">
+          <PaperSheet
+            tone="light"
+            torn={['bottom', 'right']}
+            rotate={-1}
+            class="title-sheet anim-sheet"
+          >
+            <h1 class="manifesto-title" lang="en">
+              <span class="title-year">2027 —</span>
+              <span class="title-sentence">
+                The year I become who I said I would be.
+              </span>
+            </h1>
+            <BrushUnderline tone="rust" class="title-brush" />
+          </PaperSheet>
 
-      <section>
-        <h2>Chapitres ({chapters.length})</h2>
-        <div class="chapters-grid">
-          {chapters.map((ch) => {
-            const count = counts[ch.slug] || 0;
-            return (
-              <article class="chapter-card">
-                <h3>
-                  <a href={`${base}/chapters/${ch.slug}/`}>{ch.order}. {ch.title}</a>
-                </h3>
-                {ch.subtitle && <p>{ch.subtitle}</p>}
-                <div class="meta">
-                  {count} {count > 1 ? 'réalisations publiées' : 'réalisation publiée'}
-                </div>
-              </article>
-            );
-          })}
+          <!-- 8. Begin reading (ordinateur & tablette) -->
+          <div class="begin-reading-box anim-fade">
+            <a href={`${base}/chapters/inner-world/`} class="btn-begin">
+              <span class="btn-text">Begin reading</span>
+              <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
         </div>
-      </section>
 
-      <section>
-        <h2>Flux de réalisations ({entries.length})</h2>
-        {entries.length === 0 ? (
-          <div class="empty-state">
-            Aucune réalisation publiée pour le moment.
-          </div>
-        ) : (
-          <div class="entries-list">
-            {entries.map((entry, index) => {
-              const firstPhoto = entry.data.photos && entry.data.photos.length > 0 ? entry.data.photos[0] : null;
-              let resolvedImage = null;
-              if (firstPhoto) {
-                resolvedImage = resolvePhoto(firstPhoto.src, entry.id);
-              }
+        <!-- 4. Collage photographique -->
+        <div class="block-collage-area">
+          <!-- Bandes de papier déchiré décoratives d'arrière-plan -->
+          <div class="collage-backdrop-olive" aria-hidden="true"></div>
+          <div class="collage-scrap-rust" aria-hidden="true"></div>
 
-              return (
-                <article class={`entry-card ${firstPhoto ? 'has-photo' : ''}`}>
-                  {resolvedImage && (
-                    <div class="entry-thumb">
-                      <Image
-                        src={resolvedImage}
-                        alt={firstPhoto?.alt || entry.data.title}
-                        width={360}
-                        height={240}
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        format="webp"
-                      />
-                    </div>
-                  )}
-                  <div class="entry-content">
-                    <div class="entry-header">
-                      <time datetime={formatISODate(entry.data.date)} class="entry-date">
-                        {formatDate(entry.data.date)}
-                      </time>
-                      <span class="entry-chapter">{entry.data.chapter}</span>
-                      {entry.data.draft && <span class="entry-draft">Brouillon (dev)</span>}
-                    </div>
-                    <h3 class="entry-title">{entry.data.title}</h3>
-                    <p class="entry-summary">{entry.data.summary}</p>
-                    {entry.data.link && (
-                      <div class="entry-link">
-                        <a href={entry.data.link} target="_blank" rel="noopener noreferrer">
-                          Preuve : {entry.data.link}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+          <div class="collage-group">
+            <!-- Photo principale 4/5 -->
+            <div class="frame-wrap frame-main anim-photo">
+              <PhotoFrame
+                photo={mainPhoto}
+                ratio="4/5"
+                rotate={2}
+                tape={true}
+                priority={true}
+              />
+            </div>
+
+            <!-- Secondaire 1 (3/2) - masquée sur mobile -->
+            <div class="frame-wrap frame-sec1 anim-photo">
+              <PhotoFrame
+                photo={sec1Photo}
+                ratio="3/2"
+                rotate={-3}
+                priority={false}
+              />
+            </div>
+
+            <!-- Secondaire 2 (1/1) - visible sur desktop & mobile -->
+            <div class="frame-wrap frame-sec2 anim-photo">
+              <PhotoFrame
+                photo={sec2Photo}
+                ratio="1/1"
+                rotate={4}
+                priority={false}
+              />
+            </div>
+
+            <!-- Annotation manuscrite -->
+            {cover.annotation && (
+              <div class="collage-annotation anim-fade">
+                <Annotation text={cover.annotation} rotate={-3} arrow="left" />
+              </div>
+            )}
           </div>
-        )}
-      </section>
-    </main>
-  </body>
-</html>
+        </div>
+
+        <!-- 5. Sommaire des piliers -->
+        <div class="block-index-area anim-sheet">
+          <PaperSheet tone="paper" class="index-sheet">
+            <ChapterIndex chapters={chapters} id="main-pillars" />
+          </PaperSheet>
+        </div>
+
+        <!-- 6 & 7. Signature & Badge -->
+        <div class="block-meta-area anim-sheet">
+          <div class="meta-stack">
+            <!-- 6. Bloc signature Ink déchiré -->
+            <PaperSheet
+              tone="ink"
+              torn={['bottom', 'left']}
+              rotate={1}
+              class="signature-sheet"
+            >
+              <div class="signature-content">
+                <p class="signature-lead">NOT JUST DREAMING.</p>
+                <p class="signature-bold">BECOMING.</p>
+              </div>
+            </PaperSheet>
+
+            <!-- 7. Badge d'édition -->
+            <div class="badge-wrap">
+              <IssueBadge />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Lien d'accès discret au journal de contrôle (Lot 0/2) -->
+      <footer class="cover-footer">
+        <a href={`${base}/chapters/the-builder/`} class="footer-note-link">
+          Consulter les notes & réalisations par chapitre &rarr;
+        </a>
+      </footer>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .cover-wrapper {
+    min-height: 100svh;
+    width: 100%;
+    padding: var(--space-5) var(--space-6);
+    display: flex;
+    justify-content: center;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .cover-container {
+    width: 100%;
+    max-width: var(--content-max);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  /* Grille 12 colonnes sur Ordinateur (>= 1024px) */
+  .cover-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+    position: relative;
+  }
+
+  /* Zone Titre : col 1-6 */
+  .block-title-area {
+    grid-column: 1 / 7;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    z-index: 2;
+  }
+
+  .title-sheet {
+    padding: var(--space-6) var(--space-7);
+  }
+
+  .manifesto-title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .title-year {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.88;
+    color: var(--ink);
+    user-select: none;
+  }
+
+  .title-sentence {
+    font-family: var(--font-editorial);
+    font-size: var(--step-3);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+
+  .title-brush {
+    max-width: 360px;
+  }
+
+  /* Bouton Begin Reading */
+  .begin-reading-box {
+    margin-top: var(--space-2);
+  }
+
+  .btn-begin {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-6);
+    background-color: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    box-shadow: var(--shadow-sheet);
+    border: 1px solid var(--ink);
+    transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+
+  .btn-begin:hover {
+    background-color: var(--rust);
+    border-color: var(--rust);
+    transform: translateY(-2px);
+  }
+
+  .btn-arrow {
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .btn-begin:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Zone Collage : col 7-12 */
+  .block-collage-area {
+    grid-column: 7 / 13;
+    position: relative;
+    padding: var(--space-4);
+  }
+
+  /* Bandes décoratives déchirées */
+  .collage-backdrop-olive {
+    position: absolute;
+    top: -15px;
+    right: 20px;
+    width: 65%;
+    height: 180px;
+    background-color: var(--olive);
+    z-index: 1;
+    opacity: 0.85;
+    clip-path: polygon(0% 4px, 100% 0%, 98% 95%, 2% 100%);
+    box-shadow: 0 4px 10px rgb(25 25 22 / 0.15);
+  }
+
+  .collage-scrap-rust {
+    position: absolute;
+    bottom: 40px;
+    right: -10px;
+    width: 50px;
+    height: 70px;
+    background-color: var(--rust);
+    z-index: 1;
+    opacity: 0.9;
+    clip-path: polygon(5% 0%, 100% 12%, 92% 100%, 0% 88%);
+    transform: rotate(8deg);
+  }
+
+  .collage-group {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .frame-main {
+    width: 58%;
+    z-index: 3;
+  }
+
+  .frame-sec1 {
+    width: 50%;
+    margin-top: var(--space-4);
+    margin-left: -12%;
+    z-index: 4;
+  }
+
+  .frame-sec2 {
+    width: 44%;
+    margin-top: calc(-1 * var(--space-5));
+    margin-left: 20%;
+    z-index: 5;
+  }
+
+  .collage-annotation {
+    width: 100%;
+    margin-top: var(--space-4);
+    display: flex;
+    justify-content: flex-start;
+    z-index: 6;
+  }
+
+  /* Zone Sommaire : col 6-9 bas */
+  .block-index-area {
+    grid-column: 1 / 7;
+    margin-top: var(--space-4);
+    z-index: 2;
+  }
+
+  .index-sheet {
+    border: 1px solid color-mix(in srgb, var(--sand) 60%, transparent);
+  }
+
+  /* Zone Signature & Badge : col 7-12 bas */
+  .block-meta-area {
+    grid-column: 7 / 13;
+    margin-top: var(--space-4);
+    z-index: 2;
+  }
+
+  .meta-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .signature-sheet {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .signature-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-family: var(--font-display);
+    letter-spacing: 0.08em;
+  }
+
+  .signature-lead {
+    margin: 0;
+    font-size: var(--step-1);
+    font-weight: 400;
+    color: var(--sand);
+  }
+
+  .signature-bold {
+    margin: 0;
+    font-size: var(--step-2);
+    font-weight: 600;
+    color: var(--paper);
+  }
+
+  .badge-wrap {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .cover-footer {
+    padding-top: var(--space-4);
+    border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .footer-note-link {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .footer-note-link:hover {
+    color: var(--rust);
+    text-decoration: underline;
+  }
+
+  /* Animations CSS pures à l'arrivée */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .anim-sheet {
+    animation: fadeInUp var(--dur-enter) var(--ease) backwards;
+  }
+
+  .anim-photo {
+    animation: fadeInUp var(--dur-enter) var(--ease) backwards;
+  }
+
+  .anim-fade {
+    animation: fadeInUp var(--dur-enter) var(--ease) backwards;
+  }
+
+  .block-title-area { animation-delay: 0ms; }
+  .frame-main { animation-delay: 60ms; }
+  .frame-sec1 { animation-delay: 120ms; }
+  .frame-sec2 { animation-delay: 180ms; }
+  .block-index-area { animation-delay: 240ms; }
+  .block-meta-area { animation-delay: 300ms; }
+
+  /* ============================================================
+     ADAPTATION TABLETTE (640px à 1023px)
+     Section 9.2
+     ============================================================ */
+  @media (max-width: 1023px) and (min-width: 640px) {
+    .cover-wrapper {
+      padding: var(--space-4) var(--space-5);
+    }
+
+    .cover-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .block-title-area,
+    .block-collage-area,
+    .block-index-area,
+    .block-meta-area {
+      width: 100%;
+    }
+
+    /* Collage sur une rangée : principale + secondaire 1, secondaire 2 masquée */
+    .collage-group {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-5);
+    }
+
+    .frame-main {
+      width: 48%;
+      margin: 0;
+    }
+
+    .frame-sec1 {
+      width: 44%;
+      margin: 0;
+      display: block;
+    }
+
+    .frame-sec2 {
+      display: none;
+    }
+
+    .meta-stack {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+  }
+
+  /* ============================================================
+     ADAPTATION MOBILE (< 640px)
+     Section 9.3
+     ============================================================ */
+  @media (max-width: 639px) {
+    .cover-wrapper {
+      padding: var(--space-3) var(--space-3);
+    }
+
+    .cover-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .block-title-area,
+    .block-collage-area,
+    .block-index-area,
+    .block-meta-area {
+      width: 100%;
+    }
+
+    .title-sheet {
+      padding: var(--space-4) var(--space-4);
+    }
+
+    .title-year {
+      font-size: clamp(3.5rem, 14vw, 5rem);
+    }
+
+    .title-sentence {
+      font-size: var(--step-2);
+    }
+
+    /* Photo principale à ~88% de la largeur, secondaire 1/1 chevauche coin bas gauche */
+    .block-collage-area {
+      padding: var(--space-2) 0;
+      overflow: visible;
+    }
+
+    .collage-backdrop-olive {
+      display: none;
+    }
+
+    .collage-scrap-rust {
+      display: none;
+    }
+
+    .collage-group {
+      flex-direction: column;
+      position: relative;
+      align-items: center;
+      gap: 0;
+    }
+
+    .frame-main {
+      width: 88%;
+      margin: 0 auto;
+      transform: rotate(1.5deg);
+    }
+
+    .frame-sec1 {
+      display: none; /* masquée sur mobile */
+    }
+
+    .frame-sec2 {
+      width: 46%;
+      position: relative;
+      margin-top: -30%;
+      margin-left: -32%;
+      z-index: 6;
+      transform: rotate(-2deg);
+    }
+
+    .collage-annotation {
+      margin-top: var(--space-3);
+      justify-content: center;
+    }
+
+    .meta-stack {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .signature-sheet {
+      width: 100%;
+      padding: var(--space-4);
+    }
+
+    .badge-wrap {
+      width: 100%;
+    }
+
+    .btn-begin {
+      width: 100%;
+      justify-content: center;
+      min-height: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,69 @@
+---
+interface Props {
+  text: string;
+  rotate?: number;
+  arrow?: 'left' | 'right' | 'down';
+  class?: string;
+}
+
+const { text, rotate = -2, arrow, class: className = '' } = Astro.props;
+---
+
+<div class={`annotation ${arrow ? `has-arrow-${arrow}` : ''} ${className}`} style={`--annot-rot: ${rotate}deg;`}>
+  {arrow === 'left' && (
+    <svg class="annot-arrow arrow-left" viewBox="0 0 36 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M34 10C24 9 12 7 3 13M3 13L9 7M3 13L8 18" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  )}
+
+  <span class="annot-text">{text}</span>
+
+  {arrow === 'right' && (
+    <svg class="annot-arrow arrow-right" viewBox="0 0 36 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M2 10C12 9 24 7 33 13M33 13L27 7M33 13L28 18" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  )}
+
+  {arrow === 'down' && (
+    <svg class="annot-arrow arrow-down" viewBox="0 0 20 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M10 2C9 12 7 24 13 33M13 33L7 27M13 33L18 28" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  )}
+</div>
+
+<style>
+  .annotation {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-hand);
+    font-size: clamp(1.4rem, 1.2rem + 0.5vw, 1.8rem);
+    color: var(--ink);
+    transform: rotate(var(--annot-rot));
+    user-select: none;
+    line-height: 1.1;
+  }
+
+  .annot-text {
+    white-space: nowrap;
+  }
+
+  .annot-arrow {
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .arrow-left, .arrow-right {
+    width: 28px;
+    height: 16px;
+  }
+
+  .arrow-down {
+    width: 16px;
+    height: 28px;
+  }
+
+  .annotation.has-arrow-down {
+    flex-direction: column;
+  }
+</style>
