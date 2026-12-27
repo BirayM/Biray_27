@@ -28,61 +28,63 @@ for (const e of entries) {
 }
 ---
 
-<table class={`grid-y ${className}`.trim()}>
-  <caption class="vh">Nombre de traces par chapitre et par mois en 2027</caption>
-  <thead>
-    <tr>
-      <th class="ch" scope="col">Chapitre</th>
-      {MONTH_SHORT.map((m, i) => (
-        <th scope="col" data-matrix-col={i}>
-          <abbr title={MONTH_NAMES[i]}>{m}</abbr>
-        </th>
-      ))}
-      <th class="tot" scope="col">&Sigma;</th>
-    </tr>
-  </thead>
-  <tbody>
-    {chapters.map((c) => {
-      const chapterEntries = entries.filter((e) => e.data.chapter === c.slug);
-      return (
-        <tr>
-          <th class="ch" scope="row">
-            <a href={`${base}/chapters/${c.slug}/`} lang="en">
-              <i class="chip" style={`--c: ${CHAPTER_COLORS[c.slug]};`} />
-              {c.title}
-            </a>
+<div class="table-scroll-wrap">
+  <table class={`grid-y ${className}`.trim()}>
+    <caption class="vh">Nombre de traces par chapitre et par mois en 2027</caption>
+    <thead>
+      <tr>
+        <th class="ch" scope="col">Chapitre</th>
+        {MONTH_SHORT.map((m, i) => (
+          <th scope="col" data-matrix-col={i}>
+            <abbr title={MONTH_NAMES[i]}>{m}</abbr>
           </th>
-          {Array.from({ length: 12 }).map((_, i) => {
-            const cell = chapterEntries.filter((e) => new Date(e.data.date).getMonth() === i);
-            return (
-              <td data-matrix-cell={i}>
-                {cell.length > 0 && (
-                  <span class="cdots sm">
-                    {cell.map((e) => (
-                      <i
-                        class={`k-${e.data.kind}`}
-                        style={`--c: ${CHAPTER_COLORS[c.slug]};`}
-                        title={c.title}
-                      />
-                    ))}
-                  </span>
-                )}
-                <span class="vh">{cell.length}</span>
-              </td>
-            );
-          })}
-          <td class="tot">{chapterEntries.length}</td>
-        </tr>
-      );
-    })}
-  </tbody>
-  <tfoot>
-    <tr>
-      <th class="ch mono" scope="row">Total</th>
-      {monthTotals.map((tot) => (
-        <td>{tot || ''}</td>
-      ))}
-      <td class="tot">{entries.length}</td>
-    </tr>
-  </tfoot>
-</table>
+        ))}
+        <th class="tot" scope="col">&Sigma;</th>
+      </tr>
+    </thead>
+    <tbody>
+      {chapters.map((c) => {
+        const chapterEntries = entries.filter((e) => e.data.chapter === c.slug);
+        return (
+          <tr>
+            <th class="ch" scope="row">
+              <a href={`${base}/chapters/${c.slug}/`} lang="en">
+                <i class="chip" style={`--c: ${CHAPTER_COLORS[c.slug]};`} />
+                {c.title}
+              </a>
+            </th>
+            {Array.from({ length: 12 }).map((_, i) => {
+              const cell = chapterEntries.filter((e) => new Date(e.data.date).getMonth() === i);
+              return (
+                <td data-matrix-cell={i}>
+                  {cell.length > 0 && (
+                    <span class="cdots sm">
+                      {cell.map((e) => (
+                        <i
+                          class={`k-${e.data.kind}`}
+                          style={`--c: ${CHAPTER_COLORS[c.slug]};`}
+                          title={c.title}
+                        />
+                      ))}
+                    </span>
+                  )}
+                  <span class="vh">{cell.length}</span>
+                </td>
+              );
+            })}
+            <td class="tot">{chapterEntries.length}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th class="ch mono" scope="row">Total</th>
+        {monthTotals.map((tot) => (
+          <td>{tot || ''}</td>
+        ))}
+        <td class="tot">{entries.length}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

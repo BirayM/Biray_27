@@ -22,11 +22,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <CoverTitle />
 
       <div class="c-act in d2">
-        <a class="lnk" href={`${base}/chapters/inner-world/`}>
-          Begin reading <span aria-hidden="true">&rarr;</span>
+        <a class="link-begin" href={`${base}/chapters/inner-world/`}>
+          <span class="link-begin-text">Begin reading</span>
+          <span class="link-begin-arrow" aria-hidden="true">&rarr;</span>
         </a>
-        <a class="lnk q" href={`${base}/annee/`}>
-          The year in traces
+        <a class="link-begin link-traces" href={`${base}/annee/`}>
+          <span class="link-begin-text">The year in traces</span>
+          <span class="link-begin-arrow" aria-hidden="true">&rarr;</span>
         </a>
       </div>
 

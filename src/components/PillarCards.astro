@@ -11,7 +11,8 @@ const chapters = getChapters();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const TORNS = ['b', 'rb', 'tb', 'lt', 't', 'tblr'];
-const TONES = ['olive', 'light', 'ink', 'rust', 'sand', 'deep'];
+// Couleurs franches et vibrantes pour chaque pilier
+const CARD_TONES = ['olive', 'ink', 'sand', 'rust', 'ochre', 'sage'];
 ---
 
 <section class={`pillars2 in d3 ${className}`.trim()} aria-labelledby="h-pil">
@@ -20,13 +21,12 @@ const TONES = ['olive', 'light', 'ink', 'rust', 'sand', 'deep'];
   <nav aria-label="Sommaire des piliers">
     <ol class="pcards">
       {chapters.map((c, i) => {
-        const toneVal = c.cardTone || TONES[i];
-        const toneClass = toneVal === 'light' ? '' : toneVal;
+        const toneName = CARD_TONES[i] || 'sand';
         const tornVal = TORNS[i] || 'b';
         const num = String(i + 1).padStart(2, '0');
 
         return (
-          <li class={`pc pc-${i + 1}`}>
+          <li class={`pc pc-${i + 1} card-tone-${toneName}`}>
             <a href={`${base}/chapters/${c.slug}/`}>
               {i === 1 && (
                 <Tape style="left: 30%; top: -12px; transform: rotate(-6deg);" />
@@ -35,7 +35,7 @@ const TONES = ['olive', 'light', 'ink', 'rust', 'sand', 'deep'];
                 <Tape style="left: 52%; top: -12px; transform: rotate(5deg);" />
               )}
               <div class="sheet">
-                <div class={`pp ${toneClass} torn-${tornVal}`.trim()}>
+                <div class={`pp torn-${tornVal}`.trim()}>
                   <span class="no">{num}</span>
                   <span class="tt" lang="en">{c.title}</span>
                   <span class="st" lang="en">{c.subtitle}</span>
@@ -49,3 +49,113 @@ const TONES = ['olive', 'light', 'ink', 'rust', 'sand', 'deep'];
     </ol>
   </nav>
 </section>
+
+<style>
+  /* Couleurs de fond distinctes pour chaque carte du sommaire */
+  .card-tone-olive .sheet > .pp {
+    background-color: var(--olive);
+    color: var(--paper-light);
+  }
+  .card-tone-olive .no {
+    color: var(--sand);
+  }
+  .card-tone-olive .st {
+    color: color-mix(in srgb, var(--paper) 85%, transparent);
+  }
+  .card-tone-olive .go {
+    color: var(--sand);
+  }
+
+  .card-tone-ink .sheet > .pp {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+  .card-tone-ink .no {
+    color: var(--rust);
+  }
+  .card-tone-ink .st {
+    color: var(--sand);
+  }
+  .card-tone-ink .go {
+    color: var(--rust);
+  }
+
+  .card-tone-sand .sheet > .pp {
+    background-color: var(--sand);
+    color: var(--ink);
+  }
+  .card-tone-sand .no {
+    color: var(--rust);
+  }
+  .card-tone-sand .st {
+    color: var(--ink-soft);
+  }
+  .card-tone-sand .go {
+    color: var(--ink);
+  }
+
+  .card-tone-rust .sheet > .pp {
+    background-color: var(--rust);
+    color: var(--paper-light);
+  }
+  .card-tone-rust .no {
+    color: var(--paper);
+  }
+  .card-tone-rust .st {
+    color: color-mix(in srgb, var(--paper) 90%, transparent);
+  }
+  .card-tone-rust .go {
+    color: var(--paper-light);
+  }
+
+  .card-tone-ochre .sheet > .pp {
+    background-color: var(--c-ochre);
+    color: var(--ink);
+  }
+  .card-tone-ochre .no {
+    color: var(--rust);
+  }
+  .card-tone-ochre .st {
+    color: var(--ink-soft);
+  }
+  .card-tone-ochre .go {
+    color: var(--ink);
+  }
+
+  .card-tone-sage .sheet > .pp {
+    background-color: var(--c-sage);
+    color: var(--ink);
+  }
+  .card-tone-sage .no {
+    color: var(--olive);
+  }
+  .card-tone-sage .st {
+    color: var(--ink-soft);
+  }
+  .card-tone-sage .go {
+    color: var(--olive);
+  }
+
+  /* Rotations douces sans translations verticales excessives pour préserver la grille */
+  .pc-1 { transform: rotate(-2deg); }
+  .pc-2 { transform: rotate(1.5deg); }
+  .pc-3 { transform: rotate(-1deg); }
+  .pc-4 { transform: rotate(2deg); }
+  .pc-5 { transform: rotate(-1.5deg); }
+  .pc-6 { transform: rotate(1deg); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pc > a:hover .sheet {
+      transform: translateY(-6px) scale(1.02);
+    }
+    .pc > a:hover .go {
+      transform: translateX(4px);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .pc-1, .pc-2, .pc-3, .pc-4, .pc-5, .pc-6 {
+      transform: none;
+    }
+  }
+</style>
