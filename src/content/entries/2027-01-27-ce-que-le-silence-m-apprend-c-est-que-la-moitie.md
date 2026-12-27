@@ -5,7 +5,7 @@ chapter: inner-world
 kind: reflexion
 summary: Ce que le silence m'apprend, c'est que la moitié de mes urgences n'en sont pas.
 featured: false
-draft: true
+draft: false
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Le bruit n'était pas dehors, il était dans la vitesse de réaction. Ralentir pour mieux discerner ce qui mérite vraiment notre énergie.

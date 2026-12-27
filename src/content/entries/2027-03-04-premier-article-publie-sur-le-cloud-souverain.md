@@ -9,8 +9,8 @@ photos:
   alt: Placeholder
   source: placeholder
 featured: false
-draft: true
+draft: false
 intention: beyond-myself-1
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Ce que veut dire héberger ses données chez soi, expliqué simplement et partagé avec la communauté tech ouest-africaine.

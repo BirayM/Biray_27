@@ -5,7 +5,7 @@ chapter: body-and-discipline
 kind: reflexion
 summary: Les jours sans envie comptent double.
 featured: false
-draft: true
+draft: false
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+C'est quand la motivation faiblit que la discipline prend le relais. Faire sa séance quand on n'en a pas envie construit le caractère.

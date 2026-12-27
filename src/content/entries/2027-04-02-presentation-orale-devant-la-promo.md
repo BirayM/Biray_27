@@ -5,8 +5,8 @@ chapter: the-next-chapter
 kind: etape
 summary: Quinze minutes sur mon projet. Trop vite au début, mieux à la fin.
 featured: false
-draft: true
+draft: false
 intention: the-next-chapter-3
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Quinze minutes sur mon projet. Trop vite au début, mieux à la fin : des retours précieux pour la suite de la préparation.

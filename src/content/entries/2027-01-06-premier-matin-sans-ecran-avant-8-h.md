@@ -5,8 +5,8 @@ chapter: inner-world
 kind: etape
 summary: Dix minutes assis dehors, carnet fermé, téléphone dans une autre pièce.
 featured: false
-draft: true
+draft: false
 intention: inner-world-1
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Dix minutes assis dehors, carnet fermé, téléphone dans une autre pièce. Le silence permet de poser ses pensées avant que le tumulte de la journée ne commence.

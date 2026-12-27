@@ -15,8 +15,8 @@ photos:
   alt: Placeholder
   source: placeholder
 featured: true
-draft: true
+draft: false
 intention: the-builder-2
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Lint, tests, build d'image et déploiement à chaque fusion. L'automatisation fiabilise les interventions de l'agent sur l'infrastructure.

@@ -9,8 +9,8 @@ photos:
   alt: Placeholder
   source: placeholder
 featured: false
-draft: true
+draft: false
 intention: the-next-chapter-1
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Problématique, sommaire et calendrier posés avec mon encadrant. La structure est verrouillée, le premier chapitre peut démarrer.

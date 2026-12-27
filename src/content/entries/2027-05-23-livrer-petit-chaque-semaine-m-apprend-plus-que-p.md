@@ -5,7 +5,7 @@ chapter: the-builder
 kind: reflexion
 summary: Livrer petit chaque semaine m'apprend plus que préparer longtemps un grand projet.
 featured: false
-draft: true
+draft: false
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+La régularité des petits incréments bat la planification théorique. Livrer chaque semaine permet d'apprendre au contact du réel.

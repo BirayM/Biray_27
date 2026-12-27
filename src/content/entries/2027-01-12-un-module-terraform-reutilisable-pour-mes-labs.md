@@ -12,7 +12,7 @@ photos:
   alt: Placeholder
   source: placeholder
 featured: false
-draft: true
+draft: false
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Réseau, cluster et sorties propres. Versionné, documenté, testé sur deux environnements pour accélérer le provisionnement des prochains labs.

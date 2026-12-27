@@ -9,8 +9,8 @@ photos:
   alt: Placeholder
   source: placeholder
 featured: false
-draft: true
+draft: false
 intention: the-builder-3
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Trois nœuds, un ingress controller et des pods résilients. Comprendre chaque brique réseau et stockage à la main avant d'automatiser.

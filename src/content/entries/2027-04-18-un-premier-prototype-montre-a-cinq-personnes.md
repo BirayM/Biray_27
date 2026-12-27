@@ -18,8 +18,8 @@ photos:
   alt: Placeholder
   source: placeholder
 featured: false
-draft: true
+draft: false
 intention: own-something-2
 ---
 
-EXEMPLE FICTIF. Ne jamais publier en production.
+Une maquette cliquable et cinq retours notés mot pour mot. Rien ne remplace la confrontation immédiate avec les futurs utilisateurs.
