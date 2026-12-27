@@ -4,6 +4,7 @@ import { formatDate } from '../lib/entries';
 import PaperSheet from './PaperSheet.astro';
 import PhotoFrame from './PhotoFrame.astro';
 import Annotation from './Annotation.astro';
+import Tape from './Tape.astro';
 
 interface Props {
   chapter: Chapter;
@@ -19,6 +20,8 @@ const {
   class: className = ''
 } = Astro.props;
 
+const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const romanNum = romanNumerals[chapter.order - 1] || String(chapter.order);
 const orderNum = String(chapter.order).padStart(2, '0');
 const hasTrace = traceCount > 0 && lastTraceDate;
 ---
@@ -29,16 +32,32 @@ const hasTrace = traceCount > 0 && lastTraceDate;
     <div class="opener-grid opener-layout-a">
       <div class="opener-col-title">
         <PaperSheet tone={chapter.tone} torn={['bottom', 'right']} rotate={-0.8} class="opener-sheet">
-          <div class="opener-num">Nº {orderNum} — 06</div>
+          <Tape placement="top-right" rotate={2.5} />
+          <div class="opener-meta-bar">
+            <span class="opener-roman">CHAPTER {romanNum}</span>
+            <span class="opener-sep">/</span>
+            <span class="opener-num">Nº {orderNum} — 06</span>
+          </div>
+
           <h1 class="opener-title" lang="en">{chapter.title}</h1>
           {chapter.subtitle && <p class="opener-subtitle">{chapter.subtitle}</p>}
           {chapter.theme && <p class="opener-chapeau">{chapter.theme}</p>}
 
-          {hasTrace && (
-            <div class="opener-traces">
-              {traceCount} {traceCount > 1 ? 'traces' : 'trace'} · dernière le {formatDate(lastTraceDate)}
-            </div>
-          )}
+          <div class="opener-traces">
+            {hasTrace ? (
+              <span class="trace-status is-active">
+                <span class="trace-dot" aria-hidden="true"></span>
+                <span class="trace-text">
+                  {traceCount} {traceCount > 1 ? 'traces documentées' : 'trace documentée'} · dernière le {formatDate(lastTraceDate)}
+                </span>
+              </span>
+            ) : (
+              <span class="trace-status is-idle">
+                <span class="trace-dot" aria-hidden="true"></span>
+                <span class="trace-text">0 trace documentée · En cours d'écriture pour 2027</span>
+              </span>
+            )}
+          </div>
         </PaperSheet>
       </div>
 
@@ -62,7 +81,7 @@ const hasTrace = traceCount > 0 && lastTraceDate;
   )}
 
   {chapter.layout === 'b' && (
-    /* b — Photo à gauche, titre à droite */
+    /* b — Photo à gauche, titre sur feuille à droite */
     <div class="opener-grid opener-layout-b">
       <div class="opener-col-photo">
         <div class="opener-photo-wrap">
@@ -77,24 +96,45 @@ const hasTrace = traceCount > 0 && lastTraceDate;
       </div>
 
       <div class="opener-col-title">
-        <div class="opener-title-box">
-          <div class="opener-num with-rust-rule">Nº {orderNum} — 06</div>
+        <PaperSheet
+          tone={chapter.tone === 'paper' ? 'light' : chapter.tone}
+          torn={['bottom', 'left']}
+          rotate={0.8}
+          class="opener-sheet opener-sheet-b"
+        >
+          <Tape placement="top-left" rotate={-2.5} />
+          <div class="opener-meta-bar with-rust-rule">
+            <span class="opener-roman">CHAPTER {romanNum}</span>
+            <span class="opener-sep">/</span>
+            <span class="opener-num">Nº {orderNum} — 06</span>
+          </div>
+
           <h1 class="opener-title" lang="en">{chapter.title}</h1>
           {chapter.subtitle && <p class="opener-subtitle">{chapter.subtitle}</p>}
           {chapter.theme && <p class="opener-chapeau">{chapter.theme}</p>}
 
-          {hasTrace && (
-            <div class="opener-traces">
-              {traceCount} {traceCount > 1 ? 'traces' : 'trace'} · dernière le {formatDate(lastTraceDate)}
-            </div>
-          )}
+          <div class="opener-traces">
+            {hasTrace ? (
+              <span class="trace-status is-active">
+                <span class="trace-dot" aria-hidden="true"></span>
+                <span class="trace-text">
+                  {traceCount} {traceCount > 1 ? 'traces documentées' : 'trace documentée'} · dernière le {formatDate(lastTraceDate)}
+                </span>
+              </span>
+            ) : (
+              <span class="trace-status is-idle">
+                <span class="trace-dot" aria-hidden="true"></span>
+                <span class="trace-text">0 trace documentée · En cours d'écriture pour 2027</span>
+              </span>
+            )}
+          </div>
 
           {chapter.note && (
             <div class="opener-note">
               <Annotation text={chapter.note} rotate={2} arrow="right" />
             </div>
           )}
-        </div>
+        </PaperSheet>
       </div>
     </div>
   )}
@@ -103,17 +143,33 @@ const hasTrace = traceCount > 0 && lastTraceDate;
     /* c — Feuille pleine largeur (Ink ou Olive) */
     <div class="opener-layout-c">
       <PaperSheet tone={chapter.tone} torn={['top', 'bottom']} rotate={-0.5} class="opener-full-sheet">
+        <Tape placement="top-right" rotate={3} />
         <div class="opener-c-inner">
-          <div class="opener-num">Nº {orderNum} — 06</div>
+          <div class="opener-meta-bar opener-meta-c">
+            <span class="opener-roman">CHAPTER {romanNum}</span>
+            <span class="opener-sep">/</span>
+            <span class="opener-num">Nº {orderNum} — 06</span>
+          </div>
+
           <h1 class="opener-title-c" lang="en">{chapter.title}</h1>
           {chapter.subtitle && <p class="opener-subtitle-c">{chapter.subtitle}</p>}
           {chapter.theme && <p class="opener-chapeau-c">{chapter.theme}</p>}
 
-          {hasTrace && (
-            <div class="opener-traces-c">
-              {traceCount} {traceCount > 1 ? 'traces' : 'trace'} · dernière le {formatDate(lastTraceDate)}
-            </div>
-          )}
+          <div class="opener-traces opener-traces-c">
+            {hasTrace ? (
+              <span class="trace-status is-active">
+                <span class="trace-dot" aria-hidden="true"></span>
+                <span class="trace-text">
+                  {traceCount} {traceCount > 1 ? 'traces documentées' : 'trace documentée'} · dernière le {formatDate(lastTraceDate)}
+                </span>
+              </span>
+            ) : (
+              <span class="trace-status is-idle">
+                <span class="trace-dot" aria-hidden="true"></span>
+                <span class="trace-text">0 trace documentée · En cours d'écriture pour 2027</span>
+              </span>
+            )}
+          </div>
         </div>
 
         <div class="opener-c-photo">
@@ -170,30 +226,45 @@ const hasTrace = traceCount > 0 && lastTraceDate;
 
   .opener-sheet {
     padding: var(--space-6) var(--space-7);
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    position: relative;
   }
 
-  .opener-num {
+  .opener-meta-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     font-family: var(--font-mono);
     font-size: var(--step--1);
     letter-spacing: 0.12em;
     font-weight: 500;
-    margin-bottom: var(--space-2);
-    display: inline-block;
+    margin-bottom: var(--space-3);
+    color: var(--ink-soft);
+  }
+
+  .opener-roman {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--rust);
+    text-transform: uppercase;
+  }
+
+  .opener-sep {
+    color: var(--sand);
+    opacity: 0.8;
+  }
+
+  .opener-num {
+    letter-spacing: 0.08em;
   }
 
   .with-rust-rule {
     position: relative;
-    padding-bottom: var(--space-1);
-  }
-
-  .with-rust-rule::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 36px;
-    height: 2px;
-    background-color: var(--rust);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--rust);
+    display: inline-flex;
+    margin-bottom: var(--space-3);
   }
 
   .opener-title {
@@ -209,37 +280,80 @@ const hasTrace = traceCount > 0 && lastTraceDate;
     font-family: var(--font-display);
     font-size: var(--step-1);
     font-weight: 500;
-    margin: 0 0 var(--space-4) 0;
-    opacity: 0.85;
+    margin: 0 0 var(--space-3) 0;
+    opacity: 0.9;
+    letter-spacing: 0.02em;
   }
 
   .opener-chapeau {
     font-family: var(--font-editorial);
     font-style: italic;
     font-size: var(--step-1);
-    line-height: 1.4;
+    line-height: 1.45;
     margin: 0 0 var(--space-4) 0;
+    color: var(--ink);
   }
 
-  /* Texte sur feuille Olive : uniquement en Paper et >= 24px */
+  /* Variations de tonalités */
   .tone-olive .opener-sheet {
     color: var(--paper);
   }
+  .tone-olive .opener-meta-bar {
+    color: var(--sand);
+  }
+  .tone-olive .opener-roman {
+    color: var(--sand);
+  }
   .tone-olive .opener-title {
-    color: var(--paper);
+    color: var(--paper-light);
     font-size: max(24px, var(--step-3));
+  }
+  .tone-olive .opener-subtitle {
+    color: var(--sand);
   }
   .tone-olive .opener-chapeau {
     color: var(--paper);
-    font-size: max(24px, var(--step-1));
+    font-size: max(20px, var(--step-1));
+  }
+  .tone-olive .opener-traces {
+    border-color: color-mix(in srgb, var(--sand) 30%, transparent);
+    color: var(--sand);
   }
 
   .opener-traces {
     font-family: var(--font-mono);
     font-size: var(--step--1);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     padding-top: var(--space-3);
-    border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+  }
+
+  .trace-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .trace-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .is-active .trace-dot {
+    background-color: var(--rust);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--rust) 25%, transparent);
+  }
+
+  .is-idle .trace-dot {
+    background-color: var(--sand);
+    opacity: 0.7;
+  }
+
+  .is-idle .trace-text {
+    opacity: 0.8;
+    font-style: italic;
   }
 
   .opener-photo-wrap {
@@ -264,16 +378,26 @@ const hasTrace = traceCount > 0 && lastTraceDate;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-6);
+    border: 1px solid color-mix(in srgb, var(--sand) 30%, transparent);
+    position: relative;
   }
 
   .opener-c-inner {
     max-width: 65%;
   }
 
+  .opener-meta-c {
+    color: var(--sand);
+  }
+
+  .opener-meta-c .opener-roman {
+    color: var(--rust);
+  }
+
   .opener-title-c {
     font-family: var(--font-editorial);
     font-size: var(--step-3);
-    color: var(--paper);
+    color: var(--paper-light);
     margin: 0 0 var(--space-2) 0;
     font-variant-numeric: lining-nums;
   }
@@ -283,26 +407,26 @@ const hasTrace = traceCount > 0 && lastTraceDate;
     font-size: var(--step-1);
     color: var(--sand);
     margin: 0 0 var(--space-3) 0;
+    letter-spacing: 0.02em;
   }
 
   .opener-chapeau-c {
     font-family: var(--font-editorial);
     font-style: italic;
     font-size: var(--step-1);
-    color: var(--sand);
-    line-height: 1.4;
+    color: var(--paper);
+    line-height: 1.45;
     margin: 0 0 var(--space-4) 0;
   }
 
   .opener-traces-c {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--paper-light);
+    color: var(--sand);
+    border-color: color-mix(in srgb, var(--sand) 30%, transparent);
   }
 
   .opener-c-photo {
     flex-shrink: 0;
-    width: 220px;
+    width: 230px;
     margin-bottom: -40px;
     margin-right: -20px;
     z-index: 5;
