@@ -1,0 +1,189 @@
+---
+import type { Intention } from '../lib/intentions';
+import PaperSheet from './PaperSheet.astro';
+
+interface Props {
+  intentions: Intention[];
+  entriesCountByIntention?: Record<string, { count: number; lastDate: Date | null }>;
+  class?: string;
+}
+
+const {
+  intentions = [],
+  entriesCountByIntention = {},
+  class: className = ''
+} = Astro.props;
+---
+
+<section class={`intentions-section ${className}`} aria-labelledby="intentions-heading">
+  <header class="intentions-header">
+    <h2 id="intentions-heading" class="intentions-title">Intentions</h2>
+    <p class="intentions-memo">Ce que je vise en 2027. Pas encore ce que j'ai atteint.</p>
+  </header>
+
+  {intentions.length === 0 ? (
+    <PaperSheet tone="light" torn={['bottom']} class="intentions-empty-sheet">
+      <p class="intentions-empty-text">Intentions en cours d'écriture.</p>
+    </PaperSheet>
+  ) : (
+    <ol class="intentions-list">
+      {intentions.map((item, idx) => {
+        const stats = entriesCountByIntention[item.id];
+        const count = stats?.count || 0;
+
+        return (
+          <li class="intention-item" id={`intention-target-${item.id}`}>
+            <PaperSheet tone="light" torn={idx % 2 === 1 ? ['bottom'] : []} class="intention-card">
+              <div class="intention-body">
+                <span class="intention-num">0{idx + 1}</span>
+                <p class="intention-text">{item.text}</p>
+                {item.horizon && (
+                  <span class="intention-horizon">{item.horizon}</span>
+                )}
+              </div>
+
+              <div class="intention-meta">
+                <a href={`#intention-${item.id}`} class="intention-trace-link">
+                  {count > 0 ? (
+                    <span>{count} {count > 1 ? 'traces' : 'trace'} &rarr;</span>
+                  ) : (
+                    <span class="no-trace">aucune trace pour l'instant</span>
+                  )}
+                </a>
+              </div>
+            </PaperSheet>
+          </li>
+        );
+      })}
+    </ol>
+  )}
+</section>
+
+<style>
+  .intentions-section {
+    width: 100%;
+    margin-bottom: var(--space-8);
+  }
+
+  .intentions-header {
+    margin-bottom: var(--space-4);
+  }
+
+  .intentions-title {
+    font-family: var(--font-editorial);
+    font-size: var(--step-2);
+    font-style: italic;
+    font-weight: 600;
+    margin: 0 0 var(--space-1) 0;
+  }
+
+  .intentions-memo {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .intentions-empty-sheet {
+    padding: var(--space-6);
+    text-align: center;
+  }
+
+  .intentions-empty-text {
+    font-family: var(--font-hand);
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .intentions-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .intention-item {
+    margin: 0;
+    padding: 0;
+  }
+
+  .intention-card {
+    padding: var(--space-4) var(--space-5);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+  }
+
+  .intention-body {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    flex: 1;
+    flex-wrap: wrap;
+  }
+
+  .intention-num {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--sand);
+  }
+
+  .intention-text {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 400;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .intention-horizon {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--olive);
+    background-color: color-mix(in srgb, var(--olive) 12%, transparent);
+    padding: 2px 6px;
+    border-radius: var(--radius);
+  }
+
+  .intention-meta {
+    flex-shrink: 0;
+  }
+
+  .intention-trace-link {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius);
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+
+  .intention-trace-link:hover {
+    color: var(--rust);
+    background-color: var(--paper-deep);
+  }
+
+  .no-trace {
+    color: color-mix(in srgb, var(--ink-soft) 80%, transparent);
+    font-style: italic;
+  }
+
+  @media (max-width: 640px) {
+    .intention-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-4);
+    }
+  }
+</style>

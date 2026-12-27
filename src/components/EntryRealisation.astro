@@ -1,0 +1,190 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Intention } from '../lib/intentions';
+import { formatDate, formatISODate } from '../lib/entries';
+import PaperSheet from './PaperSheet.astro';
+import PhotoCluster from './PhotoCluster.astro';
+
+interface Props {
+  entry: Entry;
+  intention?: Intention;
+  featured?: boolean;
+  class?: string;
+}
+
+const { entry, intention, featured = false, class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const hasBody = entry.body && entry.body.trim().length > 0;
+const hasPhotos = entry.data.photos && entry.data.photos.length > 0;
+---
+
+<article
+  id={`entry-${entry.id}`}
+  class={`entry-realisation ${featured ? 'is-featured' : ''} ${className}`}
+  data-intention={entry.data.intention || undefined}
+>
+  <PaperSheet tone="light" torn={['bottom']} rotate={featured ? -0.5 : 0.5} class="realisation-sheet">
+    <header class="entry-header">
+      <div class="entry-meta">
+        <time datetime={formatISODate(entry.data.date)} class="entry-date">
+          {formatDate(entry.data.date)}
+        </time>
+        <span class="badge-kind">Réalisation</span>
+        {entry.data.draft && <span class="badge-draft">Brouillon</span>}
+
+        {intention && (
+          <span class="badge-intention" title={intention.text}>
+            &rarr; {intention.text.slice(0, 45)}...
+          </span>
+        )}
+      </div>
+
+      <h3 class={`entry-title ${featured ? 'featured-title' : ''}`}>
+        <a href={`${base}/journal/${entry.id}/`} class="title-link">
+          {entry.data.title}
+        </a>
+      </h3>
+    </header>
+
+    <p class="entry-summary">{entry.data.summary}</p>
+
+    {hasPhotos && (
+      <div class="entry-photos">
+        <PhotoCluster photos={entry.data.photos} entryId={entry.id} />
+      </div>
+    )}
+
+    <footer class="entry-footer">
+      {entry.data.link && (
+        <a href={entry.data.link} target="_blank" rel="noopener noreferrer" class="proof-link">
+          Voir la preuve &nearr;
+        </a>
+      )}
+
+      {hasBody && (
+        <a href={`${base}/journal/${entry.id}/`} class="read-note-link">
+          Lire la note &rarr;
+        </a>
+      )}
+    </footer>
+  </PaperSheet>
+</article>
+
+<style>
+  .entry-realisation {
+    width: 100%;
+    margin-bottom: var(--space-6);
+  }
+
+  .realisation-sheet {
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+  }
+
+  .is-featured .realisation-sheet {
+    padding: var(--space-6) var(--space-7);
+    border-color: var(--sand);
+    box-shadow: var(--shadow-photo);
+  }
+
+  .entry-header {
+    margin-bottom: var(--space-3);
+  }
+
+  .entry-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    margin-bottom: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .badge-kind {
+    background-color: var(--paper-deep);
+    color: var(--ink);
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: calc(var(--step--1) * 0.9);
+  }
+
+  .badge-draft {
+    background-color: color-mix(in srgb, var(--rust) 18%, transparent);
+    color: var(--rust);
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    font-weight: 500;
+  }
+
+  .badge-intention {
+    background-color: color-mix(in srgb, var(--olive) 15%, transparent);
+    color: var(--olive);
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    max-width: 280px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .entry-title {
+    font-family: var(--font-editorial);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .featured-title {
+    font-size: var(--step-3);
+  }
+
+  .title-link {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .title-link:hover {
+    color: var(--rust);
+  }
+
+  .entry-summary {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    color: var(--ink);
+    line-height: 1.5;
+    margin: 0 0 var(--space-4) 0;
+  }
+
+  .entry-photos {
+    margin: var(--space-4) 0;
+  }
+
+  .entry-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid color-mix(in srgb, var(--sand) 40%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    flex-wrap: wrap;
+  }
+
+  .proof-link, .read-note-link {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .proof-link:hover, .read-note-link:hover {
+    color: var(--rust);
+    text-decoration: underline;
+  }
+</style>

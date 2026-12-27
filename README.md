@@ -80,13 +80,21 @@ Texte long optionnel en Markdown avec le détail de la démarche.
 - **`editoriale`** : Images éditoriales choisies et documentées dont les droits sont vérifiés.
 - **`placeholder`** : Images temporaires ou de maquette.
 
+#### Respect de la vie privée & droit à l'image sur dépôt public
+Sur un site public, éviter de publier des photographies où des personnes tierces sont nettement identifiables sans leur consentement préalable explicite. Les photos de lieux ou scènes d'ambiance où les personnes apparaissent de dos, lointaines ou non reconnaissables sont acceptables.
+
+---
+
+### Intentions 2027 (`src/data/intentions.yml`)
+Les intentions décrivent les caps visés pour l'année. Elles sont formulées au futur ou à l'infinitif (ex. *"Construire un système..."* ou *"Je viserai..."*). Chaque intention possède un identifiant unique (kebab-case) et peut être reliée à des réalisations concrètes du même chapitre.
+
 ---
 
 ### Publication & Pipeline GitHub Actions
 
 À chaque `push` sur la branche `main` :
 1. **Job `strip-metadata`** : Analyse les photos dans `src/assets/photos/`, supprime toutes les métadonnées sensibles (dont coordonnées GPS) tout en préservant l'orientation avec `exiftool`, puis commite les fichiers nettoyés sur `main`.
-2. **Job `build`** : Lance `npm ci`, `npx astro check`, `npm run test` et `npm run build`. Si une photo référencée est manquante ou si une règle de schéma est violée, le build échoue immédiatement.
+2. **Job `build`** : Lance `npm ci`, `npx astro check`, `npm run build` et `npm run test`. Si une photo référencée est manquante ou si une règle de schéma est violée (ex. intention incohérente avec le chapitre), le build échoue immédiatement.
 3. **Job `deploy`** : Déploie l'artéfact `dist/` sur **GitHub Pages**.
 
 #### Configuration GitHub requise (Unique)
@@ -106,3 +114,6 @@ Dans les paramètres du dépôt GitHub (`Settings` → `Pages`) :
 8. `prompts/CLAUDE_PRO_SYSTEM_PROMPT.md`
 9. `prompts/OPENCODE_IMPLEMENTATION_PROMPT.md`
 10. `prompts/LOT-00_format-des-donnees-et-admin.md`
+11. `prompts/LOT-01_systeme-de-design-et-couverture.md`
+12. `prompts/LOT-01b_corrections-couverture.md`
+13. `prompts/LOT-02_pages-chapitres.md`

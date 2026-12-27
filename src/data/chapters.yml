@@ -3,34 +3,70 @@
   title: "Inner World"
   subtitle: "Spirituality & Balance"
   theme: "Spiritualité contemplative, équilibre intérieur, gratitude, réflexion, silence et principes personnels."
-  intentions: []
+  layout: a
+  tone: olive
+  opener:
+    src: ""
+    alt: ""
+    source: placeholder
+  note: ""
 - slug: the-builder
   order: 2
   title: "The Builder"
   subtitle: "Tech & Innovation"
   theme: "Cloud Engineering, DevOps, Kubernetes, Terraform, systèmes distribués, MLOps, IA agentique et orchestration multi-agents."
-  intentions: []
+  layout: c
+  tone: ink
+  opener:
+    src: ""
+    alt: ""
+    source: placeholder
+  note: ""
 - slug: the-next-chapter
   order: 3
   title: "The Next Chapter"
   subtitle: "Studies & Opportunities"
   theme: "Terminer le Master 2, préparer le mémoire et la soutenance, explorer des opportunités internationales financées."
-  intentions: []
+  layout: b
+  tone: paper
+  opener:
+    src: ""
+    alt: ""
+    source: placeholder
+  note: ""
 - slug: body-and-discipline
   order: 4
   title: "Body & Discipline"
   subtitle: "Health & Strength"
   theme: "Forme athlétique, force, endurance, entraînement au poids du corps, habitudes durables."
-  intentions: []
+  layout: a
+  tone: sand
+  opener:
+    src: ""
+    alt: ""
+    source: placeholder
+  note: ""
 - slug: own-something
   order: 5
   title: "Own Something"
   subtitle: "Entrepreneurship"
   theme: "Entrepreneuriat, développement de LifeSport, produits ou services utiles, indépendance financière."
-  intentions: []
+  layout: b
+  tone: paper
+  opener:
+    src: ""
+    alt: ""
+    source: placeholder
+  note: ""
 - slug: beyond-myself
   order: 6
   title: "Beyond Myself"
   subtitle: "Impact & Legacy"
   theme: "Contribuer à l'écosystème technologique africain : Cloud souverain, infrastructures en Afrique de l'Ouest, souveraineté des données."
-  intentions: []
+  layout: c
+  tone: olive
+  opener:
+    src: ""
+    alt: ""
+    source: placeholder
+  note: ""

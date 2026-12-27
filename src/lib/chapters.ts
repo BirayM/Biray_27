@@ -3,16 +3,26 @@ import path from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'astro/zod';
 
+export const OpenerPhotoSchema = z.object({
+  src: z.string().default(''),
+  alt: z.string().default(''),
+  source: z.enum(['personnelle', 'editoriale', 'placeholder']).default('placeholder')
+});
+
 export const ChapterSchema = z.object({
   slug: z.string().min(1, 'Le slug ne peut pas être vide'),
   order: z.number().int().positive('L\'ordre doit être un entier positif'),
   title: z.string().min(1, 'Le titre ne peut pas être vide'),
   subtitle: z.string().optional().default(''),
   theme: z.string().optional().default(''),
-  intentions: z.array(z.string()).default([])
+  layout: z.enum(['a', 'b', 'c']).default('a'),
+  tone: z.enum(['paper', 'olive', 'ink', 'sand']).default('paper'),
+  opener: OpenerPhotoSchema.optional().default({ src: '', alt: '', source: 'placeholder' }),
+  note: z.string().optional().default('')
 });
 
 export type Chapter = z.infer<typeof ChapterSchema>;
+export type OpenerPhoto = z.infer<typeof OpenerPhotoSchema>;
 
 export const ChaptersListSchema = z.array(ChapterSchema).superRefine((chapters, ctx) => {
   const slugs = new Set<string>();

@@ -1,0 +1,373 @@
+---
+import type { Chapter } from '../lib/chapters';
+import { formatDate } from '../lib/entries';
+import PaperSheet from './PaperSheet.astro';
+import PhotoFrame from './PhotoFrame.astro';
+import Annotation from './Annotation.astro';
+
+interface Props {
+  chapter: Chapter;
+  traceCount: number;
+  lastTraceDate: Date | null;
+  class?: string;
+}
+
+const {
+  chapter,
+  traceCount = 0,
+  lastTraceDate = null,
+  class: className = ''
+} = Astro.props;
+
+const orderNum = String(chapter.order).padStart(2, '0');
+const hasTrace = traceCount > 0 && lastTraceDate;
+---
+
+<header class={`chapter-opener layout-${chapter.layout} tone-${chapter.tone} ${className}`}>
+  {chapter.layout === 'a' && (
+    /* a — Titre à gauche, photo à droite */
+    <div class="opener-grid opener-layout-a">
+      <div class="opener-col-title">
+        <PaperSheet tone={chapter.tone} torn={['bottom', 'right']} rotate={-0.8} class="opener-sheet">
+          <div class="opener-num">Nº {orderNum} — 06</div>
+          <h1 class="opener-title" lang="en">{chapter.title}</h1>
+          {chapter.subtitle && <p class="opener-subtitle">{chapter.subtitle}</p>}
+          {chapter.theme && <p class="opener-chapeau">{chapter.theme}</p>}
+
+          {hasTrace && (
+            <div class="opener-traces">
+              {traceCount} {traceCount > 1 ? 'traces' : 'trace'} · dernière le {formatDate(lastTraceDate)}
+            </div>
+          )}
+        </PaperSheet>
+      </div>
+
+      <div class="opener-col-photo">
+        <div class="opener-photo-wrap">
+          <PhotoFrame
+            photo={chapter.opener}
+            ratio="4/5"
+            rotate={1.5}
+            tape={true}
+            priority={true}
+          />
+        </div>
+        {chapter.note && (
+          <div class="opener-note">
+            <Annotation text={chapter.note} rotate={-2} arrow="left" />
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+
+  {chapter.layout === 'b' && (
+    /* b — Photo à gauche, titre à droite */
+    <div class="opener-grid opener-layout-b">
+      <div class="opener-col-photo">
+        <div class="opener-photo-wrap">
+          <PhotoFrame
+            photo={chapter.opener}
+            ratio="3/2"
+            rotate={-2}
+            tape="top-right"
+            priority={true}
+          />
+        </div>
+      </div>
+
+      <div class="opener-col-title">
+        <div class="opener-title-box">
+          <div class="opener-num with-rust-rule">Nº {orderNum} — 06</div>
+          <h1 class="opener-title" lang="en">{chapter.title}</h1>
+          {chapter.subtitle && <p class="opener-subtitle">{chapter.subtitle}</p>}
+          {chapter.theme && <p class="opener-chapeau">{chapter.theme}</p>}
+
+          {hasTrace && (
+            <div class="opener-traces">
+              {traceCount} {traceCount > 1 ? 'traces' : 'trace'} · dernière le {formatDate(lastTraceDate)}
+            </div>
+          )}
+
+          {chapter.note && (
+            <div class="opener-note">
+              <Annotation text={chapter.note} rotate={2} arrow="right" />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )}
+
+  {chapter.layout === 'c' && (
+    /* c — Feuille pleine largeur (Ink ou Olive) */
+    <div class="opener-layout-c">
+      <PaperSheet tone={chapter.tone} torn={['top', 'bottom']} rotate={-0.5} class="opener-full-sheet">
+        <div class="opener-c-inner">
+          <div class="opener-num">Nº {orderNum} — 06</div>
+          <h1 class="opener-title-c" lang="en">{chapter.title}</h1>
+          {chapter.subtitle && <p class="opener-subtitle-c">{chapter.subtitle}</p>}
+          {chapter.theme && <p class="opener-chapeau-c">{chapter.theme}</p>}
+
+          {hasTrace && (
+            <div class="opener-traces-c">
+              {traceCount} {traceCount > 1 ? 'traces' : 'trace'} · dernière le {formatDate(lastTraceDate)}
+            </div>
+          )}
+        </div>
+
+        <div class="opener-c-photo">
+          <PhotoFrame
+            photo={chapter.opener}
+            ratio="1/1"
+            rotate={3}
+            tape="top-right"
+            priority={true}
+          />
+        </div>
+      </PaperSheet>
+
+      {chapter.note && (
+        <div class="opener-note-c">
+          <Annotation text={chapter.note} rotate={-1.5} arrow="left" />
+        </div>
+      )}
+    </div>
+  )}
+</header>
+
+<style>
+  .chapter-opener {
+    width: 100%;
+    margin-bottom: var(--space-7);
+    position: relative;
+  }
+
+  .opener-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  /* Layout a : Col 1-7 Titre / Col 8-12 Photo */
+  .opener-layout-a .opener-col-title {
+    grid-column: 1 / 8;
+  }
+  .opener-layout-a .opener-col-photo {
+    grid-column: 8 / 13;
+    position: relative;
+  }
+
+  /* Layout b : Col 1-7 Photo / Col 8-12 Titre */
+  .opener-layout-b .opener-col-photo {
+    grid-column: 1 / 8;
+    position: relative;
+  }
+  .opener-layout-b .opener-col-title {
+    grid-column: 8 / 13;
+  }
+
+  .opener-sheet {
+    padding: var(--space-6) var(--space-7);
+  }
+
+  .opener-num {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.12em;
+    font-weight: 500;
+    margin-bottom: var(--space-2);
+    display: inline-block;
+  }
+
+  .with-rust-rule {
+    position: relative;
+    padding-bottom: var(--space-1);
+  }
+
+  .with-rust-rule::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 36px;
+    height: 2px;
+    background-color: var(--rust);
+  }
+
+  .opener-title {
+    font-family: var(--font-editorial);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.05;
+    margin: 0 0 var(--space-2) 0;
+    font-variant-numeric: lining-nums;
+  }
+
+  .opener-subtitle {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    margin: 0 0 var(--space-4) 0;
+    opacity: 0.85;
+  }
+
+  .opener-chapeau {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    margin: 0 0 var(--space-4) 0;
+  }
+
+  /* Texte sur feuille Olive : uniquement en Paper et >= 24px */
+  .tone-olive .opener-sheet {
+    color: var(--paper);
+  }
+  .tone-olive .opener-title {
+    color: var(--paper);
+    font-size: max(24px, var(--step-3));
+  }
+  .tone-olive .opener-chapeau {
+    color: var(--paper);
+    font-size: max(24px, var(--step-1));
+  }
+
+  .opener-traces {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.05em;
+    padding-top: var(--space-3);
+    border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  }
+
+  .opener-photo-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .opener-note {
+    margin-top: var(--space-3);
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Layout c : Feuille pleine largeur */
+  .opener-layout-c {
+    position: relative;
+  }
+
+  .opener-full-sheet {
+    padding: var(--space-7) var(--space-7);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .opener-c-inner {
+    max-width: 65%;
+  }
+
+  .opener-title-c {
+    font-family: var(--font-editorial);
+    font-size: var(--step-3);
+    color: var(--paper);
+    margin: 0 0 var(--space-2) 0;
+    font-variant-numeric: lining-nums;
+  }
+
+  .opener-subtitle-c {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--sand);
+    margin: 0 0 var(--space-3) 0;
+  }
+
+  .opener-chapeau-c {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--sand);
+    line-height: 1.4;
+    margin: 0 0 var(--space-4) 0;
+  }
+
+  .opener-traces-c {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--paper-light);
+  }
+
+  .opener-c-photo {
+    flex-shrink: 0;
+    width: 220px;
+    margin-bottom: -40px;
+    margin-right: -20px;
+    z-index: 5;
+  }
+
+  .opener-note-c {
+    margin-top: var(--space-4);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Responsive Tablette */
+  @media (max-width: 1023px) and (min-width: 640px) {
+    .opener-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+    .opener-col-title, .opener-col-photo {
+      width: 100%;
+    }
+    .opener-full-sheet {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--space-6) var(--space-5);
+    }
+    .opener-c-inner {
+      max-width: 100%;
+    }
+    .opener-c-photo {
+      align-self: flex-end;
+      margin: 0;
+    }
+  }
+
+  /* Responsive Mobile */
+  @media (max-width: 639px) {
+    .opener-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+    .opener-col-title, .opener-col-photo {
+      width: 100%;
+    }
+    .opener-sheet {
+      padding: var(--space-5) var(--space-4);
+    }
+    .opener-full-sheet {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--space-5) var(--space-4);
+    }
+    .opener-c-inner {
+      max-width: 100%;
+    }
+    .opener-c-photo {
+      width: 100%;
+      max-width: 220px;
+      margin: var(--space-4) auto 0;
+      align-self: center;
+    }
+    .opener-photo-wrap {
+      width: 85%;
+      margin: 0 auto;
+    }
+  }
+</style>

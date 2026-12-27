@@ -1,0 +1,152 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Intention } from '../lib/intentions';
+import { formatDate, formatISODate } from '../lib/entries';
+import PhotoFrame from './PhotoFrame.astro';
+
+interface Props {
+  entry: Entry;
+  intention?: Intention;
+  class?: string;
+}
+
+const { entry, intention, class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const firstPhoto = entry.data.photos && entry.data.photos.length > 0 ? entry.data.photos[0] : null;
+---
+
+<article id={`entry-${entry.id}`} class={`entry-etape ${className}`} data-intention={entry.data.intention || undefined}>
+  <div class="etape-bullet" aria-hidden="true"></div>
+
+  <div class="etape-body">
+    <div class="etape-meta">
+      <time datetime={formatISODate(entry.data.date)} class="etape-date">
+        {formatDate(entry.data.date)}
+      </time>
+      <span class="badge-kind">Étape</span>
+      {entry.data.draft && <span class="badge-draft">Brouillon</span>}
+      {intention && (
+        <span class="badge-intention" title={intention.text}>
+          &rarr; {intention.text.slice(0, 30)}...
+        </span>
+      )}
+    </div>
+
+    <div class="etape-content-row">
+      <div class="etape-text">
+        <h3 class="etape-title">
+          <a href={`${base}/journal/${entry.id}/`} class="etape-link">
+            {entry.data.title}
+          </a>
+        </h3>
+        <p class="etape-summary">{entry.data.summary}</p>
+      </div>
+
+      {firstPhoto && (
+        <div class="etape-thumb">
+          <PhotoFrame photo={firstPhoto} ratio="1/1" rotate={-1} />
+        </div>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .entry-etape {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    margin-bottom: var(--space-4);
+  }
+
+  .etape-bullet {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--olive);
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
+  .etape-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .etape-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+  }
+
+  .badge-kind {
+    color: var(--olive);
+    font-weight: 500;
+  }
+
+  .badge-draft {
+    background-color: color-mix(in srgb, var(--rust) 18%, transparent);
+    color: var(--rust);
+    padding: 1px 4px;
+    border-radius: var(--radius);
+  }
+
+  .badge-intention {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .etape-content-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .etape-text {
+    flex: 1;
+  }
+
+  .etape-title {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 500;
+    margin: 0 0 2px 0;
+  }
+
+  .etape-link {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .etape-link:hover {
+    color: var(--rust);
+  }
+
+  .etape-summary {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .etape-thumb {
+    width: 72px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 640px) {
+    .etape-content-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

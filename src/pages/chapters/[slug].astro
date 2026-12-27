@@ -1,10 +1,14 @@
 ---
-import { Image } from 'astro:assets';
-import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Masthead from '../../components/Masthead.astro';
+import ChapterOpener from '../../components/ChapterOpener.astro';
+import IntentionList from '../../components/IntentionList.astro';
+import EntryTimeline from '../../components/EntryTimeline.astro';
+import ChapterPager from '../../components/ChapterPager.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { getChapters, type Chapter } from '../../lib/chapters';
-import { getEntriesByChapter, formatDate, formatISODate } from '../../lib/entries';
-import { resolvePhoto } from '../../lib/photos';
+import { getEntriesByChapter } from '../../lib/entries';
+import { getIntentionsByChapter } from '../../lib/intentions';
 
 export async function getStaticPaths() {
   const chapters = getChapters();
@@ -20,331 +24,155 @@ interface Props {
 
 const { chapter } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Récupérer les chapitres ordonnés pour la pagination précédent / suivant
+const allChapters = getChapters();
+const currIdx = allChapters.findIndex((c) => c.slug === chapter.slug);
+const prevChapter = currIdx > 0 ? allChapters[currIdx - 1] : undefined;
+const nextChapter = currIdx < allChapters.length - 1 ? allChapters[currIdx + 1] : undefined;
+
+// Récupérer les intentions et entrées du chapitre
+const intentions = getIntentionsByChapter(chapter.slug);
 const entries = await getEntriesByChapter(chapter.slug);
 
-// Pré-render le corps markdown des entrées
-const renderedEntries = await Promise.all(
-  entries.map(async (entry) => {
-    const { Content } = await render(entry);
-    return { entry, Content };
-  })
-);
+// Calcul du compteur de traces et de la dernière date
+const traceCount = entries.length;
+const lastTraceDate = entries.length > 0 ? new Date(entries[0].data.date) : null;
+
+// Comptage des traces par intention
+const entriesCountByIntention: Record<string, { count: number; lastDate: Date | null }> = {};
+for (const e of entries) {
+  if (e.data.intention) {
+    if (!entriesCountByIntention[e.data.intention]) {
+      entriesCountByIntention[e.data.intention] = { count: 0, lastDate: null };
+    }
+    entriesCountByIntention[e.data.intention].count += 1;
+    if (!entriesCountByIntention[e.data.intention].lastDate) {
+      entriesCountByIntention[e.data.intention].lastDate = new Date(e.data.date);
+    }
+  }
+}
+
+// Map d'intentions pour le fil chronologique
+const intentionsMap: Record<string, typeof intentions[0]> = {};
+for (const i of intentions) {
+  intentionsMap[i.id] = i;
+}
 ---
 
 <BaseLayout
-  title={`${chapter.title} — THE MAKING OF ME — 2027`}
+  title={`${chapter.title} — THE MAKING OF ME 2027`}
   description={chapter.theme || `${chapter.title} — ${chapter.subtitle}`}
 >
   <div class="chapter-page">
-    <header class="banner">
-      <span>THE MAKING OF ME — 2027</span>
-      <span>Chapitre 0{chapter.order} / 06</span>
-    </header>
+    <div class="chapter-container">
+      <!-- 1. Masthead & Navigation haute -->
+      <div class="chapter-top-bar">
+        <Masthead compact={true} class="chapter-masthead" />
+        <nav class="chapter-top-nav" aria-label="Navigation rapide">
+          <a href={`${base}/`} class="top-nav-link">&larr; Cover</a>
+          <span class="nav-sep" aria-hidden="true">·</span>
+          <a href={`${base}/#main-pillars`} class="top-nav-link">Contents</a>
+        </nav>
+      </div>
 
-    <main id="main-content" class="container">
-      <nav class="nav-back">
-        <a href={`${base}/`} class="back-link">&larr; Retour à la couverture</a>
-      </nav>
+      <!-- 2. Ouverture du chapitre (Compositions a, b, c) -->
+      <main id="main-content">
+        <ChapterOpener
+          chapter={chapter}
+          traceCount={traceCount}
+          lastTraceDate={lastTraceDate}
+        />
 
-      <header class="chapter-header">
-        <div class="chapter-num">Chapitre 0{chapter.order}</div>
-        <h1 class="chapter-title">{chapter.title}</h1>
-        {chapter.subtitle && <p class="chapter-subtitle">{chapter.subtitle}</p>}
-        {chapter.theme && <div class="chapter-theme">{chapter.theme}</div>}
-      </header>
+        <!-- 3. Bloc Intentions 2027 -->
+        <IntentionList
+          intentions={intentions}
+          entriesCountByIntention={entriesCountByIntention}
+        />
 
-      <section class="intentions-box">
-        <h3>Intentions 2027</h3>
-        {chapter.intentions && chapter.intentions.length > 0 ? (
-          <ul class="intentions-list">
-            {chapter.intentions.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        ) : (
-          <p class="intentions-empty">Intentions à rédiger (Lot 2)</p>
-        )}
-      </section>
+        <!-- 4. Notes from the process (Fil des réalisations regroupé par mois) -->
+        <EntryTimeline
+          entries={entries}
+          intentionsMap={intentionsMap}
+        />
 
-      <section class="entries-section">
-        <h2>Réalisations et étapes ({renderedEntries.length})</h2>
+        <!-- 5. Pied de chapitre : pagination & retour couverture -->
+        <ChapterPager
+          prevChapter={prevChapter}
+          nextChapter={nextChapter}
+        />
+      </main>
+    </div>
 
-        {renderedEntries.length === 0 ? (
-          <div class="no-entries">
-            Aucune réalisation pour ce chapitre.
-          </div>
-        ) : (
-          renderedEntries.map(({ entry, Content }) => (
-            <article class="entry-article">
-              <div class="entry-meta">
-                <time datetime={formatISODate(entry.data.date)}>{formatDate(entry.data.date)}</time>
-                <span class="badge-kind">{entry.data.kind}</span>
-                {entry.data.draft && <span class="badge-draft">Brouillon (dev)</span>}
-              </div>
-
-              <h3 class="entry-title">{entry.data.title}</h3>
-              <p class="entry-summary">{entry.data.summary}</p>
-
-              {entry.body && entry.body.trim().length > 0 && (
-                <div class="entry-body">
-                  <Content />
-                </div>
-              )}
-
-              {entry.data.photos && entry.data.photos.length > 0 && (
-                <div class="photos-grid">
-                  {entry.data.photos.map((photo, pIdx) => {
-                    const resolved = resolvePhoto(photo.src, entry.id);
-                    return (
-                      <figure class="photo-figure">
-                        <Image
-                          src={resolved}
-                          alt={photo.alt}
-                          width={600}
-                          height={400}
-                          loading={pIdx === 0 ? 'eager' : 'lazy'}
-                          format="webp"
-                        />
-                        <figcaption class="photo-caption">
-                          {photo.caption && <div>{photo.caption}</div>}
-                          <span class="photo-source">Nature : {photo.source}</span>
-                        </figcaption>
-                      </figure>
-                    );
-                  })}
-                </div>
-              )}
-
-              {entry.data.link && (
-                <div class="entry-link">
-                  <a href={entry.data.link} target="_blank" rel="noopener noreferrer">
-                    Lien de preuve : {entry.data.link}
-                  </a>
-                </div>
-              )}
-            </article>
-          ))
-        )}
-      </section>
-    </main>
+    <!-- Visionneuse d'images native (<dialog>) -->
+    <Lightbox />
   </div>
 </BaseLayout>
 
 <style>
   .chapter-page {
     min-height: 100svh;
-    padding-bottom: var(--space-8);
+    width: 100%;
+    padding: var(--space-5) var(--space-6);
+    display: flex;
+    justify-content: center;
+    overflow-x: hidden;
   }
 
-  .banner {
-    background-color: var(--ink);
-    color: var(--paper);
-    padding: var(--space-2) var(--space-5);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
+  .chapter-container {
+    width: 100%;
+    max-width: var(--content-max);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chapter-top-bar {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: baseline;
+    border-bottom: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-6);
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-4);
   }
 
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: var(--space-6) var(--space-4);
+  .chapter-masthead {
+    margin-bottom: 0;
   }
 
-  .nav-back {
-    margin-bottom: var(--space-5);
-  }
-
-  .back-link {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-    text-decoration: none;
-  }
-
-  .back-link:hover {
-    color: var(--rust);
-    text-decoration: underline;
-  }
-
-  .chapter-header {
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-    padding-bottom: var(--space-5);
-    margin-bottom: var(--space-6);
-  }
-
-  .chapter-num {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--ink-soft);
-    font-weight: 500;
-  }
-
-  .chapter-title {
-    margin: var(--space-1) 0 var(--space-2) 0;
-    font-family: var(--font-editorial);
-    font-size: var(--step-3);
-    font-weight: 500;
-  }
-
-  .chapter-subtitle {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    color: var(--ink-soft);
-    margin: 0 0 var(--space-3) 0;
-  }
-
-  .chapter-theme {
-    background-color: var(--paper-light);
-    padding: var(--space-3) var(--space-4);
-    border-left: 3px solid var(--olive);
-    margin: var(--space-4) 0 0;
-    font-style: italic;
-    font-size: var(--step-0);
-  }
-
-  .intentions-box {
-    background-color: var(--paper-light);
-    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    padding: var(--space-4);
-    border-radius: var(--radius);
-    margin: var(--space-5) 0 var(--space-7) 0;
-  }
-
-  .intentions-box h3 {
-    margin-top: 0;
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-  }
-
-  .intentions-list {
-    margin: 0;
-    padding-left: var(--space-5);
-  }
-
-  .intentions-empty {
-    color: var(--ink-soft);
-    font-style: italic;
-    margin: 0;
-  }
-
-  .entries-section h2 {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    margin-bottom: var(--space-4);
-  }
-
-  .entry-article {
-    background-color: var(--paper-light);
-    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    box-shadow: var(--shadow-sheet);
-    border-radius: var(--radius);
-    padding: var(--space-5);
-    margin-bottom: var(--space-6);
-  }
-
-  .entry-meta {
+  .chapter-top-nav {
     display: flex;
     align-items: center;
     gap: var(--space-3);
     font-family: var(--font-mono);
     font-size: var(--step--1);
-    color: var(--ink-soft);
-    margin-bottom: var(--space-2);
-    flex-wrap: wrap;
   }
 
-  .badge-kind {
-    background-color: var(--paper-deep);
+  .top-nav-link {
     color: var(--ink);
-    padding: 2px 6px;
-    border-radius: var(--radius);
-    text-transform: capitalize;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease);
   }
 
-  .badge-draft {
-    background-color: color-mix(in srgb, var(--rust) 18%, transparent);
+  .top-nav-link:hover {
     color: var(--rust);
-    padding: 2px 6px;
-    border-radius: var(--radius);
-    font-weight: 500;
+    text-decoration: underline;
   }
 
-  .entry-title {
-    font-family: var(--font-display);
-    font-size: var(--step-2);
-    margin: 0 0 var(--space-2) 0;
+  .nav-sep {
+    color: var(--sand);
   }
 
-  .entry-summary {
-    font-size: var(--step-0);
-    color: var(--ink);
-    margin-bottom: var(--space-4);
-  }
+  @media (max-width: 640px) {
+    .chapter-page {
+      padding: var(--space-3);
+    }
 
-  .entry-body {
-    margin: var(--space-4) 0;
-    padding: var(--space-3) var(--space-4);
-    background-color: var(--paper-deep);
-    border-radius: var(--radius);
-  }
-
-  .photos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: var(--space-4);
-    margin: var(--space-4) 0;
-  }
-
-  .photo-figure {
-    margin: 0;
-    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
-    background-color: var(--paper-light);
-    border-radius: var(--radius);
-    overflow: hidden;
-  }
-
-  .photo-figure img {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  .photo-caption {
-    padding: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-soft);
-  }
-
-  .photo-source {
-    display: inline-block;
-    font-size: var(--step--1);
-    text-transform: uppercase;
-    background-color: var(--paper-deep);
-    padding: 2px 4px;
-    margin-top: var(--space-1);
-    color: var(--ink);
-  }
-
-  .entry-link {
-    margin-top: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    word-break: break-all;
-  }
-
-  .no-entries {
-    padding: var(--space-6);
-    text-align: center;
-    background-color: var(--paper-light);
-    border: 1px dashed var(--sand);
-    color: var(--ink-soft);
+    .chapter-top-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
   }
 </style>

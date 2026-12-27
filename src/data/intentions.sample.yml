@@ -1,0 +1,10 @@
+- id: builder-k8s-mastery
+  chapter: the-builder
+  text: "Construire et documenter une infrastructure Kubernetes multi-régions résiliente."
+  horizon: "T2 2027 (prévision)"
+  order: 1
+- id: builder-agentic-workflow
+  chapter: the-builder
+  text: "Concevoir un orchestrateur d'agents autonomes appliqué aux opérations Cloud."
+  horizon: "T3 2027 (prévision)"
+  order: 2

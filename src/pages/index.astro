@@ -48,7 +48,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
             <BrushUnderline tone="rust" class="title-brush" />
           </PaperSheet>
 
-          <!-- 8. Begin reading : lien éditorial (C10) -->
+          <!-- A5 / C10 : Begin reading sous la phrase -->
           <div class="begin-reading-box anim-fade">
             <a href={`${base}/chapters/inner-world/`} class="link-begin">
               <span class="link-begin-text">Begin reading</span>
@@ -57,9 +57,9 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
           </div>
         </div>
 
-        <!-- Ligne haute / droite : Collage photographique compact (col 7-12) (C3, C4, C5, C6) -->
+        <!-- Ligne haute / droite : Collage photographique compact (col 7-12) -->
         <div class="block-collage-area">
-          <!-- C4 : Feuille d'arrière-plan Olive déchirée dépassant derrière le collage -->
+          <!-- A4 : Feuille Olive déchirée dépassant derrière le collage (≈ 10%) -->
           <PaperSheet
             tone="olive"
             torn={['top', 'right']}
@@ -79,7 +79,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
               />
             </div>
 
-            <!-- Secondaire 1 (3/2) chevauchant le coin haut droit de la principale (C3) -->
+            <!-- Secondaire 1 (3/2) chevauchant coin haut droit de 15% -->
             <div class="frame-wrap frame-sec1 anim-photo">
               <PhotoFrame
                 photo={sec1Photo}
@@ -90,7 +90,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
               />
             </div>
 
-            <!-- Secondaire 2 (1/1) chevauchant le coin bas gauche de la principale (C3) -->
+            <!-- Secondaire 2 (1/1) chevauchant coin bas gauche -->
             <div class="frame-wrap frame-sec2 anim-photo">
               <PhotoFrame
                 photo={sec2Photo}
@@ -98,16 +98,9 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
                 rotate={4}
                 priority={false}
               />
-              <!-- C5 : Petit fragment Rust déchiré accroché derrière le coin bas du cadre -->
-              <PaperSheet
-                tone="rust"
-                torn={['bottom', 'left']}
-                rotate={12}
-                class="collage-scrap-rust"
-              />
             </div>
 
-            <!-- C6 : Annotation désignant la photo principale (< space-4) -->
+            <!-- A2 : Annotation dans un espace libre sous la photo principale -->
             {cover.annotation && (
               <div class="collage-annotation anim-fade">
                 <Annotation text={cover.annotation} rotate={-3} arrow="right" />
@@ -116,19 +109,27 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
           </div>
         </div>
 
-        <!-- Ligne basse / centre : Sommaire des piliers (col 5-9) (C7) -->
+        <!-- Ligne basse / centre : Sommaire des piliers (col 2-7) (A5) -->
         <div class="block-index-area anim-sheet">
-          <PaperSheet tone="paper" torn={['top']} rotate={-0.5} class="index-sheet">
+          <PaperSheet tone="light" torn={['top']} rotate={-0.5} class="index-sheet">
             <Tape placement="top-left" rotate={-3} />
             <ChapterIndex chapters={chapters} id="main-pillars" />
           </PaperSheet>
         </div>
 
-        <!-- Ligne basse / droite : Signature compacte & Badge (col 10-12) (C2, C8) -->
+        <!-- Ligne basse / droite : Signature & Badge (col 8-11) (A3, A4, A5) -->
         <div class="block-meta-area anim-sheet">
           <div class="meta-stack">
-            <!-- C2 : Bloc signature Ink (marge >= space-5, fond déchiré seul, texte non coupé) -->
-            <div class="signature-wrapper">
+            <!-- A4 : Fragment Rust déchiré accroché derrière un coin du bloc signature -->
+            <div class="signature-container">
+              <PaperSheet
+                tone="rust"
+                torn={['top', 'right']}
+                rotate={-6}
+                class="signature-scrap-rust"
+              />
+
+              <!-- A3 : Bloc signature Ink (marge >= space-5, fond seul déchiré, texte intact) -->
               <PaperSheet
                 tone="ink"
                 torn={['bottom', 'left']}
@@ -142,7 +143,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
               </PaperSheet>
             </div>
 
-            <!-- C8 : Badge d'édition (Nº ordinal) -->
+            <!-- A6 : Badge d'édition (Nº ordinal U+00BA) -->
             <div class="badge-wrap">
               <IssueBadge />
             </div>
@@ -150,7 +151,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
         </div>
       </main>
 
-      <!-- Lien d'accès discret au journal de contrôle -->
+      <!-- Lien discret au bas de la couverture -->
       <footer class="cover-footer">
         <a href={`${base}/chapters/the-builder/`} class="footer-note-link">
           Consulter les notes & réalisations par chapitre &rarr;
@@ -202,18 +203,20 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     padding: var(--space-6) var(--space-7);
   }
 
+  /* A1 : Espace vertical entre 2027 et la phrase >= space-4 */
   .manifesto-title {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-4);
   }
 
-  /* C1 : 2027 — en Cormorant Garamond 600, step-4, line-height 0.9 */
+  /* A1 : Cormorant 600 avec lining-nums et tiret cadratin */
   .title-year {
     font-family: var(--font-editorial);
     font-size: var(--step-4);
     font-weight: 600;
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
     line-height: 0.9;
     color: var(--ink);
@@ -225,19 +228,18 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     font-size: var(--step-3);
     font-style: italic;
     font-weight: 500;
-    line-height: 1.05;
+    line-height: 1.08;
     color: var(--ink);
   }
 
-  /* C9 : Soulignement Rust tracé main 70% largeur */
   .title-brush {
     width: 70%;
     max-width: 320px;
   }
 
-  /* C10 : Lien éditorial Begin reading */
+  /* Begin reading éditorial */
   .begin-reading-box {
-    margin-top: var(--space-2);
+    margin-top: var(--space-1);
   }
 
   .link-begin {
@@ -282,7 +284,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     transition: transform var(--dur-fast) var(--ease);
   }
 
-  /* Zone Collage compact (col 7-12) (C3, C4, C5, C6) */
+  /* Zone Collage compact (col 7-12) */
   .block-collage-area {
     grid-column: 7 / 13;
     position: relative;
@@ -290,15 +292,15 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     z-index: 3;
   }
 
-  /* C4 : Bande Olive déchirée derrière le collage */
+  /* A4 : Bande Olive déchirée dépassant d'environ 10% */
   .collage-backdrop-olive {
     position: absolute;
-    top: -15px;
-    right: 5%;
-    width: 82%;
-    height: 380px;
+    top: -12px;
+    right: 2%;
+    width: 86%;
+    height: 390px;
     z-index: 1;
-    opacity: 0.85;
+    opacity: 0.9;
     pointer-events: none;
   }
 
@@ -309,7 +311,6 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     height: 100%;
   }
 
-  /* C3 : Photo principale 4/5 (≈ 48% largeur), rotate 2deg */
   .frame-main {
     position: relative;
     width: 48%;
@@ -317,7 +318,6 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     z-index: 3;
   }
 
-  /* C3 : Secondaire 1 (3/2) chevauchant coin haut droit de 15% */
   .frame-sec1 {
     position: absolute;
     top: 20px;
@@ -327,51 +327,38 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     z-index: 4;
   }
 
-  /* C3 : Secondaire 2 (1/1) chevauchant coin bas gauche */
   .frame-sec2 {
     position: absolute;
     top: 240px;
-    left: 18%;
-    width: 42%;
-    max-width: 230px;
+    left: 22%;
+    width: 40%;
+    max-width: 220px;
     z-index: 5;
   }
 
-  /* C5 : Fragment Rust accroché derrière le coin bas du cadre 1/1 */
-  .collage-scrap-rust {
-    position: absolute;
-    bottom: -12px;
-    right: -15px;
-    width: 45px;
-    height: 55px;
-    z-index: -1;
-    opacity: 0.9;
-    pointer-events: none;
-  }
-
-  /* C6 : Annotation désignant la photo principale (< space-4) */
+  /* A2 : Annotation placée sous la photo principale dans un espace libre */
   .collage-annotation {
     position: absolute;
-    top: 175px;
-    left: -30px;
+    top: 365px;
+    left: -20px;
     z-index: 6;
   }
 
-  /* C7 : Sommaire en bas, colonnes 5-9 */
+  /* A5 : Sommaire aligné colonnes 2 à 7 */
   .block-index-area {
-    grid-column: 4 / 9;
+    grid-column: 2 / 8;
     margin-top: var(--space-4);
     z-index: 2;
   }
 
   .index-sheet {
     border: 1px solid color-mix(in srgb, var(--sand) 60%, transparent);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
   }
 
-  /* C2 : Bloc signature Ink (col 9-12 bas) */
+  /* A5 : Bloc signature + badge colonnes 8 à 12 */
   .block-meta-area {
-    grid-column: 9 / 13;
+    grid-column: 8 / 12;
     margin-top: var(--space-4);
     z-index: 2;
   }
@@ -383,13 +370,30 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     gap: var(--space-4);
   }
 
-  .signature-wrapper {
+  .signature-container {
+    position: relative;
     width: 100%;
     max-width: 320px;
   }
 
+  /* A4 : Petit fragment Rust déchiré accroché derrière le coin supérieur droit */
+  .signature-scrap-rust {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 45px;
+    height: 50px;
+    z-index: 0;
+    opacity: 0.95;
+    pointer-events: none;
+  }
+
+  /* A3 : Bloc signature avec padding-inline >= space-5 et texte non coupé */
   .signature-sheet {
+    position: relative;
+    z-index: 1;
     padding: var(--space-5) var(--space-6);
+    padding-inline: var(--space-5);
   }
 
   .signature-content {
@@ -599,10 +603,6 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
       transform: rotate(-2deg);
     }
 
-    .collage-scrap-rust {
-      display: none;
-    }
-
     .collage-annotation {
       position: relative;
       top: auto;
@@ -617,7 +617,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
       gap: var(--space-4);
     }
 
-    .signature-wrapper {
+    .signature-container {
       max-width: 100%;
     }
 

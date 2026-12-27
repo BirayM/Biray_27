@@ -1,0 +1,208 @@
+---
+import type { Entry } from '../lib/entries';
+import type { Intention } from '../lib/intentions';
+import EntryRealisation from './EntryRealisation.astro';
+import EntryEtape from './EntryEtape.astro';
+import EntryReflexion from './EntryReflexion.astro';
+import PaperSheet from './PaperSheet.astro';
+
+interface Props {
+  entries: Entry[];
+  intentionsMap: Record<string, Intention>;
+  class?: string;
+}
+
+const { entries = [], intentionsMap = {}, class: className = '' } = Astro.props;
+
+// Trouver la réalisation featured la plus récente (s'il y en a une)
+let featuredEntry: Entry | null = null;
+const remainingEntries: Entry[] = [];
+
+for (const e of entries) {
+  if (e.data.featured && !featuredEntry && e.data.kind === 'realisation') {
+    featuredEntry = e;
+  } else {
+    remainingEntries.push(e);
+  }
+}
+
+// Grouper les entrées par mois (format 'YYYY-MM')
+const monthGroups: { monthKey: string; monthLabel: string; items: Entry[] }[] = [];
+const groupedMap: Record<string, Entry[]> = {};
+
+for (const e of remainingEntries) {
+  const d = new Date(e.data.date);
+  const mKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  if (!groupedMap[mKey]) {
+    groupedMap[mKey] = [];
+  }
+  groupedMap[mKey].push(e);
+}
+
+// Trier les mois par ordre décroissant
+const sortedMonthKeys = Object.keys(groupedMap).sort((a, b) => b.localeCompare(a));
+
+for (const mKey of sortedMonthKeys) {
+  const [y, m] = mKey.split('-').map(Number);
+  const dateObj = new Date(y, m - 1, 1);
+  const monthName = dateObj.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }).toUpperCase();
+  monthGroups.push({
+    monthKey: mKey,
+    monthLabel: monthName,
+    items: groupedMap[mKey]
+  });
+}
+---
+
+<section class={`entry-timeline ${className}`} aria-labelledby="timeline-heading">
+  <header class="timeline-header">
+    <h2 id="timeline-heading" class="timeline-title">Notes from the process</h2>
+    <p class="timeline-sub">Le fil des étapes, réalisations et réflexions vécues.</p>
+  </header>
+
+  {entries.length === 0 ? (
+    <PaperSheet tone="light" torn={['bottom']} class="timeline-empty">
+      <p class="timeline-empty-text">
+        Aucune trace pour l'instant. Ce chapitre se remplit au fil de 2027.
+      </p>
+    </PaperSheet>
+  ) : (
+    <div class="timeline-content">
+      {/* Réalisation mise en avant la plus récente */}
+      {featuredEntry && (
+        <div class="featured-slot">
+          <div class="featured-badge">À LA UNE DU PROCESSUS</div>
+          <EntryRealisation
+            entry={featuredEntry}
+            intention={featuredEntry.data.intention ? intentionsMap[featuredEntry.data.intention] : undefined}
+            featured={true}
+          />
+        </div>
+      )}
+
+      {/* Groupes par mois */}
+      {monthGroups.map((group) => (
+        <div class="month-block">
+          <div class="month-divider">
+            <span class="month-label">{group.monthLabel}</span>
+            <span class="month-line" aria-hidden="true"></span>
+          </div>
+
+          <div class="month-entries">
+            {group.items.map((entry, idx) => {
+              const intention = entry.data.intention ? intentionsMap[entry.data.intention] : undefined;
+              const isEven = idx % 2 === 0;
+
+              return (
+                <div class={`timeline-row ${isEven ? 'shift-left' : 'shift-right'}`}>
+                  {entry.data.kind === 'realisation' && (
+                    <EntryRealisation entry={entry} intention={intention} />
+                  )}
+                  {entry.data.kind === 'etape' && (
+                    <EntryEtape entry={entry} intention={intention} />
+                  )}
+                  {entry.data.kind === 'reflexion' && (
+                    <EntryReflexion entry={entry} intention={intention} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .entry-timeline {
+    width: 100%;
+    margin-bottom: var(--space-8);
+  }
+
+  .timeline-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .timeline-title {
+    font-family: var(--font-editorial);
+    font-size: var(--step-2);
+    font-style: italic;
+    font-weight: 600;
+    margin: 0 0 var(--space-1) 0;
+  }
+
+  .timeline-sub {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .timeline-empty {
+    padding: var(--space-7);
+    text-align: center;
+  }
+
+  .timeline-empty-text {
+    font-family: var(--font-hand);
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .featured-slot {
+    margin-bottom: var(--space-7);
+  }
+
+  .featured-badge {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.12em;
+    color: var(--rust);
+    font-weight: 500;
+    margin-bottom: var(--space-2);
+  }
+
+  .month-block {
+    margin-bottom: var(--space-7);
+  }
+
+  .month-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .month-label {
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .month-line {
+    flex: 1;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--sand) 60%, transparent);
+  }
+
+  .month-entries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Décalage alterné sur grand écran */
+  @media (min-width: 900px) {
+    .shift-left {
+      margin-right: 8%;
+    }
+    .shift-right {
+      margin-left: 8%;
+    }
+  }
+</style>

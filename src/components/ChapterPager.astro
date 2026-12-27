@@ -1,0 +1,126 @@
+---
+import type { Chapter } from '../lib/chapters';
+import PaperSheet from './PaperSheet.astro';
+
+interface Props {
+  prevChapter?: Chapter;
+  nextChapter?: Chapter;
+  class?: string;
+}
+
+const { prevChapter, nextChapter, class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<nav class={`chapter-pager ${className}`} aria-label="Navigation entre chapitres">
+  <div class="pager-grid">
+    {prevChapter ? (
+      <a href={`${base}/chapters/${prevChapter.slug}/`} class="pager-card-link">
+        <PaperSheet tone="light" torn={['left']} rotate={-1} class="pager-sheet">
+          <span class="pager-dir">&larr; Chapitre précédent</span>
+          <span class="pager-title">{prevChapter.title}</span>
+          {prevChapter.subtitle && <span class="pager-sub">{prevChapter.subtitle}</span>}
+        </PaperSheet>
+      </a>
+    ) : (
+      <a href={`${base}/`} class="pager-card-link">
+        <PaperSheet tone="light" torn={['left']} rotate={-1} class="pager-sheet">
+          <span class="pager-dir">&larr; Retour</span>
+          <span class="pager-title">Couverture 2027</span>
+        </PaperSheet>
+      </a>
+    )}
+
+    {nextChapter && (
+      <a href={`${base}/chapters/${nextChapter.slug}/`} class="pager-card-link next-card">
+        <PaperSheet tone="light" torn={['right']} rotate={1} class="pager-sheet">
+          <span class="pager-dir">Chapitre suivant &rarr;</span>
+          <span class="pager-title">{nextChapter.title}</span>
+          {nextChapter.subtitle && <span class="pager-sub">{nextChapter.subtitle}</span>}
+        </PaperSheet>
+      </a>
+    )}
+  </div>
+
+  <div class="pager-center-return">
+    <a href={`${base}/`} class="return-cover-link">
+      &larr; Revenir à la couverture
+    </a>
+  </div>
+</nav>
+
+<style>
+  .chapter-pager {
+    width: 100%;
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+  }
+
+  .pager-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-5);
+  }
+
+  .pager-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .next-card {
+    text-align: right;
+  }
+
+  .pager-sheet {
+    padding: var(--space-4) var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    border: 1px solid color-mix(in srgb, var(--sand) 50%, transparent);
+    transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+
+  .pager-card-link:hover .pager-sheet {
+    border-color: var(--rust);
+    transform: translateY(-2px);
+  }
+
+  .pager-dir {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .pager-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .pager-sub {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  .pager-center-return {
+    margin-top: var(--space-6);
+    text-align: center;
+  }
+
+  .return-cover-link {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .return-cover-link:hover {
+    color: var(--rust);
+    text-decoration: underline;
+  }
+</style>

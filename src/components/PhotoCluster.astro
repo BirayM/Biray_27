@@ -1,0 +1,113 @@
+---
+import PhotoFrame from './PhotoFrame.astro';
+
+interface PhotoItem {
+  src?: string;
+  alt: string;
+  caption?: string;
+  source: 'personnelle' | 'editoriale' | 'placeholder';
+}
+
+interface Props {
+  photos: PhotoItem[];
+  entryId: string;
+  class?: string;
+}
+
+const { photos = [], entryId, class: className = '' } = Astro.props;
+
+const count = photos.length;
+const displayPhotos = count > 3 ? photos.slice(0, 3) : photos;
+const extraCount = count > 3 ? count - 3 : 0;
+---
+
+<div class={`photo-cluster count-${count} ${className}`}>
+  {displayPhotos.map((photo, idx) => {
+    const isReal = photo.src && photo.src.trim().length > 0 && photo.source !== 'placeholder';
+    const rot = idx === 0 ? 0 : idx === 1 ? -2.5 : 3;
+
+    return (
+      <div class={`cluster-item item-${idx}`}>
+        {isReal ? (
+          <a
+            href={photo.src}
+            class="photo-link"
+            data-lightbox-src={photo.src}
+            data-lightbox-alt={photo.alt}
+            data-lightbox-caption={photo.caption || ''}
+            data-lightbox-group={entryId}
+            aria-label={`Agrandir la photo : ${photo.alt}`}
+          >
+            <PhotoFrame
+              photo={photo}
+              ratio={idx === 0 ? '4/5' : '1/1'}
+              rotate={rot}
+              tape={idx === 0}
+            />
+          </a>
+        ) : (
+          <PhotoFrame
+            photo={photo}
+            ratio={idx === 0 ? '4/5' : '1/1'}
+            rotate={rot}
+            tape={idx === 0}
+          />
+        )}
+
+        {idx === 2 && extraCount > 0 && (
+          <div class="extra-badge" aria-label={`${extraCount} photos supplémentaires`}>
+            +{extraCount}
+          </div>
+        )}
+      </div>
+    );
+  })}
+</div>
+
+<style>
+  .photo-cluster {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .photo-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: zoom-in;
+  }
+
+  .cluster-item {
+    position: relative;
+  }
+
+  /* Superposition légère si 2 ou 3 photos */
+  .photo-cluster.count-2 .cluster-item.item-1,
+  .photo-cluster.count-3 .cluster-item.item-1 {
+    margin-left: -15px;
+    z-index: 2;
+  }
+
+  .photo-cluster.count-3 .cluster-item.item-2 {
+    margin-left: -20px;
+    z-index: 3;
+  }
+
+  .extra-badge {
+    position: absolute;
+    bottom: var(--space-3);
+    right: var(--space-3);
+    background-color: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sheet);
+    z-index: 4;
+  }
+</style>

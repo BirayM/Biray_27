@@ -4,11 +4,13 @@ interface Props {
 }
 
 const { class: className = '' } = Astro.props;
+// U+00BA : Masculine Ordinal Indicator "º"
+const issueLabel = 'ISSUE N\u00BA 001';
 ---
 
 <div class={`issue-badge ${className}`}>
   <div class="issue-meta">
-    <span class="issue-num">ISSUE Nº 001</span>
+    <span class="issue-num">{issueLabel}</span>
     <span class="issue-dates">JAN — DEC 2027</span>
   </div>
 
