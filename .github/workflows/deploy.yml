@@ -78,11 +78,11 @@ jobs:
       - name: Type check (astro check)
         run: npx astro check
 
-      - name: Run verification tests
-        run: npm run test
-
       - name: Build site
         run: npm run build
+
+      - name: Run verification tests
+        run: npm run test
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
