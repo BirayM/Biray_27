@@ -1,5 +1,5 @@
 /* ============================================================
-   COMPOSANTS & LAYOUTS V2 — REVUE & ACCORDEON RESPONSIVE
+   COMPOSANTS & LAYOUTS V2 — REVUE & ACCORDÉON RESPONSIVE
    ============================================================ */
 
 /* Masthead */
@@ -1432,40 +1432,40 @@ footer.site {
 
   .collage {
     width: 100%;
-    aspect-ratio: auto;
-    min-height: 400px;
-    margin-top: 16px;
+    max-width: 520px;
+    margin: 16px auto 0;
+    aspect-ratio: 1 / 1.05;
   }
 
   .collage .olv {
-    left: 14%;
+    left: 10%;
     top: 4%;
-    width: 72%;
-    height: 72%;
+    width: 80%;
+    height: 66%;
   }
 
   .f-main {
-    left: 8%;
+    left: 4%;
     top: 6%;
-    width: 40%;
+    width: 48%;
   }
 
   .f-b {
-    right: 4%;
-    top: 4%;
-    width: 44%;
+    right: 2%;
+    top: 2%;
+    width: 46%;
   }
 
   .f-c {
     left: 36%;
-    top: 50%;
-    width: 32%;
+    top: 52%;
+    width: 34%;
   }
 
   .note-c {
     left: auto;
-    right: 6%;
-    bottom: 4%;
+    right: 4%;
+    bottom: 2%;
   }
 
   .c-bottom {
@@ -1492,8 +1492,8 @@ footer.site {
   }
 
   .stamp {
-    right: -6px;
-    bottom: -32px;
+    right: 0;
+    bottom: -28px;
     width: 96px;
   }
 
@@ -1515,13 +1515,19 @@ footer.site {
 
   .op .pwrap {
     min-height: 340px;
-    aspect-ratio: auto;
+    max-width: 420px;
+    margin: 0 auto;
+    aspect-ratio: 4 / 4.3;
+  }
+
+  .op-b .pwrap {
+    aspect-ratio: 4 / 3.2;
   }
 
   .op-a .frame,
   .op-b .frame {
-    left: 10%;
-    width: 70%;
+    left: 6%;
+    width: 84%;
   }
 
   .op-c .inner {
@@ -1537,7 +1543,9 @@ footer.site {
 
   .op-c .inner .pwrap {
     min-height: 280px;
-    aspect-ratio: auto;
+    max-width: 320px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1.05;
   }
 
   .sec {
@@ -1593,33 +1601,46 @@ footer.site {
   }
 
   .c-title {
-    transform: rotate(-0.5deg);
+    transform: none;
+    margin-top: 8px;
   }
 
   .c-title .rstrip {
-    left: -8px;
-    top: -14px;
-    height: 52px;
+    left: 0;
+    top: -12px;
+    height: 48px;
+    width: 65%;
+  }
+
+  .c-title .pp {
+    padding: 22px 18px 28px;
   }
 
   .y2027 {
-    font-size: clamp(3.6rem, 18vw, 5.2rem);
+    font-size: clamp(3.4rem, 16vw, 4.6rem);
   }
 
   .line {
-    font-size: clamp(1.8rem, 8vw, 2.4rem);
+    font-size: clamp(1.6rem, 7vw, 2.1rem);
+    margin-top: 12px;
+  }
+
+  .brush {
+    width: 90%;
+    margin-top: 10px;
   }
 
   .stamp {
-    width: 80px;
-    right: -6px;
-    bottom: -24px;
+    width: 76px;
+    right: 4px;
+    bottom: -20px;
   }
 
   .c-act {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
+    margin-top: 18px;
   }
 
   .link-begin {
@@ -1628,8 +1649,10 @@ footer.site {
   }
 
   .collage {
-    min-height: 320px;
-    margin-top: 16px;
+    width: 100%;
+    max-width: 360px;
+    margin: 16px auto 0;
+    aspect-ratio: 1 / 1.05;
   }
 
   .collage .olv {
@@ -1663,14 +1686,34 @@ footer.site {
   }
 
   .pcards {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    margin: 20px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+    margin: 18px 0;
   }
 
   .pc .pp {
-    min-height: 120px;
-    padding: 16px 18px;
+    min-height: 128px;
+    padding: 14px 14px 16px;
+  }
+
+  .pc .no {
+    font-size: 2.4rem;
+  }
+
+  .pc .tt {
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    padding-top: 10px;
+  }
+
+  .pc .st {
+    font-size: 0.78rem;
+  }
+
+  .pc .go {
+    right: 12px;
+    top: 12px;
+    font-size: 1.1rem;
   }
 
   .sig {
@@ -1679,11 +1722,31 @@ footer.site {
   }
 
   .sig .rustfrag {
-    left: -8px;
+    left: 0;
+    top: -10px;
+  }
+
+  .sig .blk .pp {
+    padding: 18px 20px;
+  }
+
+  .sig strong {
+    font-size: 2.2rem;
+  }
+
+  .badge {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .op h1 {
+    font-size: clamp(2.8rem, 11vw, 4.4rem);
   }
 
   .op .pwrap {
     min-height: 280px;
+    max-width: 340px;
+    margin: 0 auto;
   }
 
   .op-a .frame,
@@ -1744,6 +1807,7 @@ footer.site {
   }
 
   .e-etape .dot {
+    grid-column: 1 / 2;
     grid-row: 2;
   }
 
@@ -1781,12 +1845,16 @@ footer.site {
   }
 
   .yh .kpi {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .yh .kpi b {
-    font-size: 2rem;
+    font-size: 1.6rem;
+  }
+
+  .yh .kpi span {
+    font-size: 0.72rem;
   }
 
   .ribbon {
@@ -1798,5 +1866,13 @@ footer.site {
 
   .ribbon span {
     font-size: 0.72rem;
+  }
+}
+
+/* Écrans très étroits (< 380px) */
+@media (max-width: 380px) {
+  .pcards {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }

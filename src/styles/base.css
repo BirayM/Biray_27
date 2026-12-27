@@ -19,6 +19,7 @@ html {
   color-scheme: light;
   scroll-padding-top: 24px;
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -26,7 +27,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 400 var(--s0)/1.55 var(--sans);
-  overflow-x: clip;
+  overflow-x: hidden;
+  max-width: 100vw;
   -webkit-font-smoothing: antialiased;
 }
 
