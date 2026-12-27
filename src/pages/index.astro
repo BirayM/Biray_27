@@ -68,15 +68,17 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
           />
 
           <div class="collage-group">
-            <!-- Photo principale 4/5 (≈ 48% largeur) alignée haut -->
+            <!-- Photo principale 4/5 avec passe-partout Olive déchiré sous le tirage -->
             <div class="frame-wrap frame-main anim-photo">
-              <PhotoFrame
-                photo={mainPhoto}
-                ratio="4/5"
-                rotate={2}
-                tape={true}
-                priority={true}
-              />
+              <PaperSheet tone="olive" torn={['bottom', 'right']} rotate={-1} class="photo-mat-olive">
+                <PhotoFrame
+                  photo={mainPhoto}
+                  ratio="4/5"
+                  rotate={2}
+                  tape={true}
+                  priority={true}
+                />
+              </PaperSheet>
             </div>
 
             <!-- Secondaire 1 (3/2) chevauchant coin haut droit de 15% -->
@@ -170,6 +172,27 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
     justify-content: center;
     position: relative;
     overflow-x: hidden;
+    /* Dégradé naturel de lumière papier & vignettage chaleureux éditorial */
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--sand) 18%, var(--paper)) 0%, transparent 160px),
+      linear-gradient(0deg, color-mix(in srgb, var(--sand) 25%, var(--paper)) 0%, transparent 220px),
+      radial-gradient(ellipse 110% 90% at 50% 20%, var(--paper-light) 0%, var(--paper) 60%, var(--paper-deep) 100%);
+  }
+
+  .cover-masthead {
+    position: relative;
+    padding-bottom: var(--space-4);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .cover-masthead::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: var(--sand);
   }
 
   .cover-container {
@@ -311,9 +334,16 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
 
   .frame-main {
     position: relative;
-    width: 48%;
-    max-width: 270px;
+    width: 52%;
+    max-width: 290px;
     z-index: 3;
+  }
+
+  /* Passe-partout Olive déchiré sous le tirage principal */
+  .photo-mat-olive {
+    padding: 14px 14px 22px 14px;
+    display: inline-block;
+    box-shadow: 0 4px 14px rgb(25 25 22 / 0.32);
   }
 
   .frame-sec1 {
@@ -427,7 +457,7 @@ const sec2Photo = cover.photos.find((p) => p.role === 'secondary-2');
 
   .cover-footer {
     padding-top: var(--space-4);
-    border-top: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+    border-top: 1px solid var(--sand);
     font-family: var(--font-mono);
     font-size: var(--step--1);
   }
