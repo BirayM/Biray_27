@@ -8,7 +8,10 @@ const chapterSlugs = getChapterSlugs();
 const ChapterEnum = z.enum(chapterSlugs as [string, ...string[]]);
 
 export const IntentionSchema = z.object({
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'L\'id doit être en kebab-case'),
+  id: z.preprocess(
+    (val) => (typeof val === 'string' ? val.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : val),
+    z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'L\'id doit être en kebab-case')
+  ),
   chapter: ChapterEnum,
   text: z.string().min(10, 'Le texte doit comporter au moins 10 caractères').max(160, 'Le texte ne doit pas dépasser 160 caractères'),
   horizon: z.string().optional().default(''),
