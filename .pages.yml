@@ -1,0 +1,117 @@
+media:
+  - name: photos
+    label: Photos
+    input: src/assets/photos
+    output: /src/assets/photos
+    extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: entries
+    label: Réalisations
+    type: collection
+    path: src/content/entries
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, chapter, kind, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+      search: [title, summary]
+    fields:
+      - name: title
+        label: Titre
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          min: 2026-12-01
+          max: 2027-12-31
+      - name: chapter
+        label: Chapitre
+        type: select
+        required: true
+        options:
+          values:
+            - { value: inner-world, label: "Inner World" }
+            - { value: the-builder, label: "The Builder" }
+            - { value: the-next-chapter, label: "The Next Chapter" }
+            - { value: body-and-discipline, label: "Body & Discipline" }
+            - { value: own-something, label: "Own Something" }
+            - { value: beyond-myself, label: "Beyond Myself" }
+      - name: kind
+        label: Type
+        type: select
+        required: true
+        default: realisation
+        options:
+          values:
+            - { value: realisation, label: "Réalisation" }
+            - { value: etape, label: "Étape" }
+            - { value: reflexion, label: "Réflexion" }
+      - name: summary
+        label: Résumé (280 caractères max)
+        type: text
+        required: true
+      - name: photos
+        label: Photos
+        type: object
+        list: { max: 12 }
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+            options:
+              media: photos
+              maxsize: 8MB
+              rename: safe
+          - name: alt
+            label: Description de l'image (accessibilité)
+            type: string
+            required: true
+          - name: caption
+            label: Légende
+            type: string
+          - name: source
+            label: Nature de l'image
+            type: select
+            required: true
+            default: personnelle
+            options:
+              values:
+                - { value: personnelle, label: "Photo personnelle" }
+                - { value: editoriale, label: "Image éditoriale (droits vérifiés)" }
+                - { value: placeholder, label: "Placeholder" }
+      - name: link
+        label: Lien de preuve (https)
+        type: string
+        pattern: "^https://.+"
+      - name: featured
+        label: Mettre en avant dans le chapitre
+        type: boolean
+        default: false
+      - name: draft
+        label: Brouillon (non publié)
+        type: boolean
+        default: false
+      - name: body
+        label: Note longue
+        type: rich-text
+
+  - name: chapters
+    label: Chapitres
+    type: file
+    path: src/data/chapters.yml
+    list: true
+    fields:
+      - { name: slug, label: Slug, type: string, required: true, readonly: true }
+      - { name: order, label: Ordre, type: number, required: true }
+      - { name: title, label: Titre, type: string, required: true }
+      - { name: subtitle, label: Sous-titre, type: string }
+      - { name: theme, label: Thème, type: text }
+      - { name: intentions, label: Intentions 2027, type: string, list: true }

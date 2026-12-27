@@ -1,0 +1,267 @@
+---
+import { Image } from 'astro:assets';
+import { getChapters } from '../lib/chapters';
+import { getVisibleEntries, countEntriesByChapter, formatDate, formatISODate } from '../lib/entries';
+import { resolvePhoto } from '../lib/photos';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const chapters = getChapters();
+const entries = await getVisibleEntries();
+const counts = countEntriesByChapter(entries);
+const isDev = import.meta.env.DEV;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE MAKING OF ME — 2027 (Contrôle Lot 0)</title>
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+        color: #222;
+        background: #fafafa;
+        overflow-x: hidden;
+      }
+      .banner {
+        background: #333;
+        color: #fff;
+        padding: 8px 16px;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .badge-dev {
+        background: #d97706;
+        color: #fff;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: bold;
+      }
+      .badge-prod {
+        background: #059669;
+        color: #fff;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: bold;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+      h1, h2, h3 {
+        color: #111;
+        margin-top: 0;
+      }
+      .chapters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 40px;
+      }
+      .chapter-card {
+        border: 1px solid #ccc;
+        background: #fff;
+        padding: 16px;
+        border-radius: 4px;
+      }
+      .chapter-card h3 {
+        margin: 0 0 6px 0;
+        font-size: 18px;
+      }
+      .chapter-card p {
+        margin: 0 0 10px 0;
+        color: #555;
+        font-size: 14px;
+      }
+      .chapter-card .meta {
+        font-size: 13px;
+        font-weight: bold;
+        color: #333;
+      }
+      .entries-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .entry-card {
+        border: 1px solid #ddd;
+        background: #fff;
+        padding: 16px;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      @media (min-width: 600px) {
+        .entry-card.has-photo {
+          flex-direction: row;
+        }
+        .entry-thumb {
+          width: 180px;
+          flex-shrink: 0;
+        }
+      }
+      .entry-thumb img {
+        width: 100%;
+        height: auto;
+        max-height: 180px;
+        object-fit: cover;
+        border-radius: 4px;
+        display: block;
+      }
+      .entry-content {
+        flex: 1;
+      }
+      .entry-header {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .entry-date {
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+      }
+      .entry-chapter {
+        font-size: 12px;
+        background: #eee;
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+      .entry-draft {
+        font-size: 11px;
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-weight: bold;
+      }
+      .entry-title {
+        font-size: 18px;
+        margin: 0 0 8px 0;
+      }
+      .entry-summary {
+        margin: 0 0 8px 0;
+        color: #333;
+        font-size: 14px;
+      }
+      .entry-link {
+        font-size: 13px;
+        word-break: break-all;
+      }
+      .empty-state {
+        padding: 24px;
+        text-align: center;
+        background: #fff;
+        border: 1px dashed #ccc;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="banner">
+      <span>Pages de contrôle — lot 0</span>
+      <span>
+        Mode : {isDev ? <span class="badge-dev">DEVELOPPEMENT</span> : <span class="badge-prod">PRODUCTION</span>}
+      </span>
+    </header>
+
+    <main class="container">
+      <section>
+        <h1>THE MAKING OF ME — 2027</h1>
+        <p><em>Journal personnel éditorial et flux de réalisations.</em></p>
+      </section>
+
+      <section>
+        <h2>Chapitres ({chapters.length})</h2>
+        <div class="chapters-grid">
+          {chapters.map((ch) => {
+            const count = counts[ch.slug] || 0;
+            return (
+              <article class="chapter-card">
+                <h3>
+                  <a href={`${base}/chapters/${ch.slug}/`}>{ch.order}. {ch.title}</a>
+                </h3>
+                {ch.subtitle && <p>{ch.subtitle}</p>}
+                <div class="meta">
+                  {count} {count > 1 ? 'réalisations publiées' : 'réalisation publiée'}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section>
+        <h2>Flux de réalisations ({entries.length})</h2>
+        {entries.length === 0 ? (
+          <div class="empty-state">
+            Aucune réalisation publiée pour le moment.
+          </div>
+        ) : (
+          <div class="entries-list">
+            {entries.map((entry, index) => {
+              const firstPhoto = entry.data.photos && entry.data.photos.length > 0 ? entry.data.photos[0] : null;
+              let resolvedImage = null;
+              if (firstPhoto) {
+                resolvedImage = resolvePhoto(firstPhoto.src, entry.id);
+              }
+
+              return (
+                <article class={`entry-card ${firstPhoto ? 'has-photo' : ''}`}>
+                  {resolvedImage && (
+                    <div class="entry-thumb">
+                      <Image
+                        src={resolvedImage}
+                        alt={firstPhoto?.alt || entry.data.title}
+                        width={360}
+                        height={240}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        format="webp"
+                      />
+                    </div>
+                  )}
+                  <div class="entry-content">
+                    <div class="entry-header">
+                      <time datetime={formatISODate(entry.data.date)} class="entry-date">
+                        {formatDate(entry.data.date)}
+                      </time>
+                      <span class="entry-chapter">{entry.data.chapter}</span>
+                      {entry.data.draft && <span class="entry-draft">Brouillon (dev)</span>}
+                    </div>
+                    <h3 class="entry-title">{entry.data.title}</h3>
+                    <p class="entry-summary">{entry.data.summary}</p>
+                    {entry.data.link && (
+                      <div class="entry-link">
+                        <a href={entry.data.link} target="_blank" rel="noopener noreferrer">
+                          Preuve : {entry.data.link}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </main>
+  </body>
+</html>

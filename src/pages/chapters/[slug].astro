@@ -1,0 +1,311 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { getChapters, type Chapter } from '../../lib/chapters';
+import { getEntriesByChapter, formatDate, formatISODate } from '../../lib/entries';
+import { resolvePhoto } from '../../lib/photos';
+
+export async function getStaticPaths() {
+  const chapters = getChapters();
+  return chapters.map((chapter) => ({
+    params: { slug: chapter.slug },
+    props: { chapter }
+  }));
+}
+
+interface Props {
+  chapter: Chapter;
+}
+
+const { chapter } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const entries = await getEntriesByChapter(chapter.slug);
+
+// Pré-render le corps markdown des entrées
+const renderedEntries = await Promise.all(
+  entries.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{chapter.title} — THE MAKING OF ME — 2027 (Contrôle)</title>
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+        color: #222;
+        background: #fafafa;
+        overflow-x: hidden;
+      }
+      .banner {
+        background: #333;
+        color: #fff;
+        padding: 8px 16px;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+      .nav-back {
+        margin-bottom: 20px;
+      }
+      .chapter-header {
+        border-bottom: 2px solid #ddd;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+      }
+      .chapter-num {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #666;
+        font-weight: bold;
+      }
+      h1 {
+        margin: 4px 0 8px 0;
+        font-size: 28px;
+      }
+      .chapter-subtitle {
+        font-size: 18px;
+        color: #555;
+        margin: 0 0 12px 0;
+      }
+      .chapter-theme {
+        background: #fff;
+        padding: 12px 16px;
+        border-left: 4px solid #666;
+        margin: 16px 0;
+        font-style: italic;
+      }
+      .intentions-box {
+        background: #fff;
+        border: 1px solid #ddd;
+        padding: 16px;
+        border-radius: 4px;
+        margin: 16px 0 32px 0;
+      }
+      .intentions-box h3 {
+        margin-top: 0;
+        font-size: 16px;
+      }
+      .intentions-list {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .intentions-empty {
+        color: #777;
+        font-style: italic;
+      }
+      .entries-section h2 {
+        font-size: 22px;
+        margin-bottom: 16px;
+      }
+      .entry-article {
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 20px;
+        margin-bottom: 24px;
+      }
+      .entry-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+      .badge-kind {
+        background: #e2e8f0;
+        color: #1e293b;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        text-transform: capitalize;
+      }
+      .badge-draft {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .entry-title {
+        font-size: 22px;
+        margin: 0 0 12px 0;
+      }
+      .entry-summary {
+        font-size: 15px;
+        color: #333;
+        margin-bottom: 16px;
+      }
+      .entry-body {
+        margin: 16px 0;
+        padding: 12px 16px;
+        background: #f8fafc;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+      }
+      .photos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 16px;
+        margin: 16px 0;
+      }
+      .photo-figure {
+        margin: 0;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .photo-figure img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .photo-caption {
+        padding: 8px 12px;
+        font-size: 12px;
+        color: #555;
+      }
+      .photo-source {
+        display: inline-block;
+        font-size: 10px;
+        text-transform: uppercase;
+        background: #f1f5f9;
+        padding: 2px 4px;
+        border-radius: 2px;
+        margin-top: 4px;
+        color: #475569;
+      }
+      .entry-link {
+        margin-top: 12px;
+        font-size: 13px;
+        word-break: break-all;
+      }
+      .no-entries {
+        padding: 32px;
+        text-align: center;
+        background: #fff;
+        border: 1px dashed #ccc;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="banner">
+      <span>Pages de contrôle — lot 0</span>
+      <span>Chapitre {chapter.order} / 6</span>
+    </header>
+
+    <main class="container">
+      <nav class="nav-back">
+        <a href={`${base}/`}>&larr; Retour à l'index</a>
+      </nav>
+
+      <header class="chapter-header">
+        <div class="chapter-num">Chapitre 0{chapter.order}</div>
+        <h1>{chapter.title}</h1>
+        {chapter.subtitle && <div class="chapter-subtitle">{chapter.subtitle}</div>}
+        {chapter.theme && <div class="chapter-theme">{chapter.theme}</div>}
+      </header>
+
+      <section class="intentions-box">
+        <h3>Intentions 2027</h3>
+        {chapter.intentions && chapter.intentions.length > 0 ? (
+          <ul class="intentions-list">
+            {chapter.intentions.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <div class="intentions-empty">Intentions à rédiger (Lot 2)</div>
+        )}
+      </section>
+
+      <section class="entries-section">
+        <h2>Réalisations et étapes ({renderedEntries.length})</h2>
+
+        {renderedEntries.length === 0 ? (
+          <div class="no-entries">
+            Aucune réalisation pour ce chapitre.
+          </div>
+        ) : (
+          renderedEntries.map(({ entry, Content }) => (
+            <article class="entry-article">
+              <div class="entry-meta">
+                <time datetime={formatISODate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+                <span class="badge-kind">{entry.data.kind}</span>
+                {entry.data.draft && <span class="badge-draft">Brouillon (dev)</span>}
+              </div>
+
+              <h3 class="entry-title">{entry.data.title}</h3>
+              <p class="entry-summary">{entry.data.summary}</p>
+
+              {entry.body && entry.body.trim().length > 0 && (
+                <div class="entry-body">
+                  <Content />
+                </div>
+              )}
+
+              {entry.data.photos && entry.data.photos.length > 0 && (
+                <div class="photos-grid">
+                  {entry.data.photos.map((photo, pIdx) => {
+                    const resolved = resolvePhoto(photo.src, entry.id);
+                    return (
+                      <figure class="photo-figure">
+                        <Image
+                          src={resolved}
+                          alt={photo.alt}
+                          width={600}
+                          height={400}
+                          loading={pIdx === 0 ? 'eager' : 'lazy'}
+                          format="webp"
+                        />
+                        <figcaption class="photo-caption">
+                          {photo.caption && <div>{photo.caption}</div>}
+                          <span class="photo-source">Nature : {photo.source}</span>
+                        </figcaption>
+                      </figure>
+                    );
+                  })}
+                </div>
+              )}
+
+              {entry.data.link && (
+                <div class="entry-link">
+                  <a href={entry.data.link} target="_blank" rel="noopener noreferrer">
+                    Lien de preuve : {entry.data.link}
+                  </a>
+                </div>
+              )}
+            </article>
+          ))
+        )}
+      </section>
+    </main>
+  </body>
+</html>
