@@ -5,9 +5,9 @@ chapter: the-builder
 kind: etape
 summary: Trois nœuds, un ingress, des pods qui redémarrent seuls. Notes à relire.
 photos:
-- src: /src/assets/photos/personal/biray-builder-boot-error.jpg
-  alt: Écran d'incident de disque dur lors de la préparation des machines de test
-  source: personnelle
+- src: ''
+  alt: Placeholder
+  source: placeholder
 featured: false
 draft: true
 intention: the-builder-3

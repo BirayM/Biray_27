@@ -33,7 +33,7 @@
   text: Construire de bout en bout un projet d'IA agentique déployé sur une infrastructure cloud native, et documenter chaque étape.
   horizon: ''
   order: 2
-  draft: true
+  draft: false
 - id: the-builder-3
   chapter: the-builder
   text: Faire tourner un système multi-agents sur Kubernetes, avec CI/CD et observabilité.
@@ -63,13 +63,13 @@
   text: Travailler mon expression orale en présentant mon travail à voix haute au moins une fois par mois.
   horizon: ''
   order: 3
-  draft: true
+  draft: false
 - id: body-and-discipline-1
   chapter: body-and-discipline
   text: M'entraîner au poids du corps au moins trois fois par semaine.
   horizon: ''
   order: 1
-  draft: true
+  draft: false
 - id: body-and-discipline-2
   chapter: body-and-discipline
   text: Courir régulièrement pour construire mon endurance.
@@ -87,7 +87,7 @@
   text: Développer LifeSport en construisant et en documentant ses offres de services numériques.
   horizon: ''
   order: 1
-  draft: true
+  draft: false
 - id: own-something-2
   chapter: own-something
   text: Lancer un premier produit ou service utile et le tester avec de vrais utilisateurs.
@@ -111,7 +111,7 @@
   text: Poser les bases d'un projet autour du cloud souverain ou de la souveraineté des données en Afrique.
   horizon: ''
   order: 2
-  draft: true
+  draft: false
 - id: beyond-myself-3
   chapter: beyond-myself
   text: Contribuer à un jeu de données ou à un projet open source utile à l'IA africaine.

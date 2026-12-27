@@ -7,10 +7,14 @@ photos:
       déterminé
     source: personnelle
   - role: secondary-1
-    src: /src/assets/photos/personal/biray-torn-paper-portrait.jpg
-    alt: Portrait stylisé de Biray avec effet papier déchiré et smartphone rouge
+    src: /src/assets/photos/personal/biray-22.jpg
+    alt: >-
+      Façade de cinéma urbain éclairée de néons la nuit avec reflets mouillés
+      sur le sol
     source: personnelle
   - role: secondary-2
-    src: /src/assets/photos/personal/biray-jeep-spirit-glasses.jpg
-    alt: Portrait de Biray portant des lunettes rectangulaires et polo Jeep Spirit
+    src: /src/assets/photos/personal/biray-02.jpg
+    alt: >-
+      Portrait de Biray portant des lunettes rectangulaires et une chemise
+      claire
     source: personnelle
