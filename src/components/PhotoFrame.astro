@@ -16,6 +16,8 @@ interface Props {
   tape?: boolean | string; // boolean, placement ('top' etc.), or raw style like 'left:36%;top:-12px;transform:rotate(-4deg)'
   hint?: string;
   priority?: boolean;
+  relative?: boolean;
+  objectPosition?: string;
   class?: string;
   style?: string;
 }
@@ -27,6 +29,8 @@ const {
   tape = false,
   hint = '',
   priority = false,
+  relative = false,
+  objectPosition = 'center 20%',
   class: className = '',
   style: inlineStyle = ''
 } = Astro.props;
@@ -54,7 +58,8 @@ let transformStyle = '';
 if (rotate !== undefined) {
   transformStyle = `transform: rotate(${rotate}deg);`;
 }
-const combinedStyle = `${transformStyle} ${inlineStyle}`.trim();
+const posStyle = relative ? 'position: relative;' : '';
+const combinedStyle = `${posStyle} ${transformStyle} ${inlineStyle}`.trim();
 ---
 
 <div class={`frame ${className}`.trim()} style={combinedStyle || undefined}>
@@ -78,6 +83,7 @@ const combinedStyle = `${transformStyle} ${inlineStyle}`.trim();
           fetchpriority={priority ? 'high' : 'auto'}
           format="webp"
           class="frame-img"
+          style={`object-position: ${objectPosition};`}
         />
       </div>
     ) : (
@@ -93,19 +99,44 @@ const combinedStyle = `${transformStyle} ${inlineStyle}`.trim();
 </div>
 
 <style>
+  .frame {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  .fi {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: block;
+    background: var(--paper-light);
+  }
+
   .image-container {
+    width: 100%;
+    max-width: 100%;
     position: relative;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     background: var(--paper-deep);
+    box-sizing: border-box;
   }
+
+  .image-container.r45 { aspect-ratio: 4 / 5; }
+  .image-container.r32 { aspect-ratio: 3 / 2; }
+  .image-container.r11 { aspect-ratio: 1 / 1; }
 
   .frame-img {
     width: 100%;
     height: 100%;
+    max-width: 100%;
     object-fit: cover;
     display: block;
+  }
+
+  .ph {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 </style>

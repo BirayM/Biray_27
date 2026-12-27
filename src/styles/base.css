@@ -199,16 +199,27 @@ button {
   pointer-events: none;
 }
 
+img, svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /* Photo frames & placeholders */
 .frame {
   position: absolute;
   filter: var(--shade);
   transition: transform 0.15s var(--ease);
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .frame .fi {
   background: var(--paper-light);
   padding: clamp(6px, 0.9vw, 12px) clamp(6px, 0.9vw, 12px) clamp(10px, 1.4vw, 20px);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
 }
 
 .ph {
